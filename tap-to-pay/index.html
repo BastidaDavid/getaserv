@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
-  <title>GetaServ · Stripe</title>
+  <title>GetAServ · Stripe</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f2f2f7; color: #111; font: 17px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; }
@@ -18,10 +18,10 @@
 </head>
 <body>
   <main>
-    <h1 id="heading">Continue in GetaServ</h1>
+    <h1 id="heading">Continue in GetAServ</h1>
     <p id="message">Return to the app to check your Stripe account and continue from the remaining step.</p>
-    <a id="return" href="getaserv://tap-to-pay?connect=return">Return to GetaServ</a>
-    <p id="note">Returning from Stripe does not confirm verification. GetaServ will check your account status.</p>
+    <a id="return" href="getaserv://tap-to-pay?connect=return">Return to GetAServ</a>
+    <p id="note">Returning from Stripe does not confirm verification. GetAServ will check your account status.</p>
   </main>
   <script>
     (() => {
@@ -40,10 +40,10 @@
       if (window.location.hash && window.history) window.history.replaceState(null, '', window.location.pathname + window.location.search);
       if (navigator.language.toLowerCase().startsWith('es')) {
         document.documentElement.lang = 'es';
-        document.getElementById('heading').textContent = 'Continúa en GetaServ';
+        document.getElementById('heading').textContent = 'Continúa en GetAServ';
         document.getElementById('message').textContent = 'Vuelve a la app para consultar tu cuenta de Stripe y continuar desde el paso pendiente.';
-        document.getElementById('return').textContent = 'Volver a GetaServ';
-        document.getElementById('note').textContent = 'Volver de Stripe no confirma la verificación. GetaServ comprobará el estado de tu cuenta.';
+        document.getElementById('return').textContent = 'Volver a GetAServ';
+        document.getElementById('note').textContent = 'Volver de Stripe no confirma la verificación. GetAServ comprobará el estado de tu cuenta.';
       }
       // Keep the visible button as a fallback when iOS blocks automatic opening.
       if (handoff || error) window.location.replace(link);
