@@ -45,6 +45,10 @@
   .banner { width:100%; height:auto; border-radius:16px; display:block; margin-top:28px; }
   .film { width:100%; height:auto; border-radius:16px; display:block; background:#000; }
   .film-v { width:auto; max-width:340px; margin:0 auto; }
+  .hero-media { display:flex; gap:20px; justify-content:center; align-items:stretch; }
+  .hero-media .film-v { margin:0; }
+  .hero-media .banner-side { flex:1 1 auto; width:100%; min-width:0; border-radius:16px; object-fit:cover; }
+  @media (max-width:640px) { .hero-media { flex-direction:column; align-items:center; } .hero-media .banner-side { width:100%; } }
   .filmcap { text-align:center; color:var(--muted); font-size:14px; margin:10px 0 0; }
   .badges { display:flex; gap:12px; justify-content:center; align-items:center; margin:0 auto 26px; flex-wrap:wrap; }
   .badges img { height:48px; width:auto; display:block; }
@@ -91,9 +95,12 @@
 </header>
 
 <div class="hero wrap">
+  <div class="hero-media">
   <video class="film film-v" autoplay muted loop controls playsinline preload="metadata" poster="assets/video/poster-en.jpg">
     <source src="assets/video/getaserv-comercial-en.mp4" type="video/mp4">
   </video>
+    <img class="banner-side" src="assets/services2/lawn-banner.jpg" alt="A lawn care pro at work">
+  </div>
   <p class="filmcap">GetAServ Pro: $9.99/month</p>
   <h1>The directory of local professionals.</h1>
   <p>GetAServ is the yellow pages of local pros: barbers, stylists, nail techs, cleaners, electricians and more, all in one directory. Find who is near you, see their work, and book in seconds.</p>
@@ -101,7 +108,6 @@
     <a href="https://apps.apple.com/app/id6826927319"><img src="assets/badges/app-store-en.png" alt="Download on the App Store"></a>
     <a href="https://play.google.com/store/apps/details?id=com.bastidasystems.barberlink"><img src="assets/badges/google-play-en.png" alt="Get it on Google Play"></a>
   </div>
-  <img class="banner" src="assets/services2/lawn-banner.jpg" alt="A lawn care pro at work">
 </div>
 
 <section class="wrap" id="services">
