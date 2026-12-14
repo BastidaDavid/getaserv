@@ -44,11 +44,12 @@
   .sub { color:var(--muted); margin-bottom:20px; }
   .banner { width:100%; height:auto; border-radius:16px; display:block; margin-top:28px; }
   .film { width:100%; height:auto; border-radius:16px; display:block; background:#000; }
-  .film-v { width:auto; max-width:340px; margin:0 auto; }
+  .film-v { width:auto; max-width:380px; margin:0 auto; }
   .hero-media { display:flex; gap:20px; justify-content:center; align-items:stretch; }
-  .hero-media .film-v { margin:0; }
-  .hero-media .banner-side { flex:1 1 auto; width:100%; min-width:0; border-radius:16px; object-fit:cover; }
-  @media (max-width:640px) { .hero-media { flex-direction:column; align-items:center; } .hero-media .banner-side { width:100%; } }
+  .hero-media .film-v { margin:0; align-self:flex-start; }
+  .hero-media .banner-wrap { position:relative; flex:1 1 auto; min-width:0; border-radius:16px; overflow:hidden; }
+  .hero-media .banner-side { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  @media (max-width:640px) { .hero-media { flex-direction:column; align-items:center; } .hero-media .banner-wrap { width:100%; flex:none; aspect-ratio:4/3; } }
   .filmcap { text-align:center; color:var(--muted); font-size:14px; margin:10px 0 0; }
   .badges { display:flex; gap:12px; justify-content:center; align-items:center; margin:0 auto 26px; flex-wrap:wrap; }
   .badges img { height:48px; width:auto; display:block; }
@@ -99,7 +100,7 @@
   <video class="film film-v" autoplay muted loop controls playsinline preload="metadata" poster="assets/video/poster-en.jpg">
     <source src="assets/video/getaserv-comercial-en.mp4" type="video/mp4">
   </video>
-    <img class="banner-side" src="assets/services2/lawn-banner.jpg" alt="A lawn care pro at work">
+    <div class="banner-wrap"><img class="banner-side" src="assets/services2/lawn-banner.jpg" alt="A lawn care pro at work"></div>
   </div>
   <p class="filmcap">GetAServ Pro: $9.99/month</p>
   <h1>The directory of local professionals.</h1>
