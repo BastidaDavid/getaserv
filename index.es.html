@@ -45,6 +45,8 @@
   .banner { width:100%; height:auto; border-radius:16px; display:block; margin-top:28px; }
   .film { width:100%; height:auto; border-radius:16px; display:block; background:#000; }
   .filmcap { text-align:center; color:var(--muted); font-size:14px; margin:10px 0 0; }
+  .badges { display:flex; gap:12px; justify-content:center; align-items:center; margin:0 auto 26px; flex-wrap:wrap; }
+  .badges img { height:48px; width:auto; display:block; }
   .gallery { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
   .gallery img { width:100%; height:200px; object-fit:cover; border-radius:14px; display:block; }
   @media (max-width:640px) { .gallery { grid-template-columns:1fr; } .gallery img { height:180px; } }
@@ -94,7 +96,10 @@
   <p class="filmcap">GetAServ Pro en México: $69 MXN/mes</p>
   <h1>El directorio de profesionales locales.</h1>
   <p>GetAServ es la sección amarilla de los profesionales: barberos, estilistas, técnicos de uñas, limpieza, electricistas y más, todos en un solo directorio. Encuentra quién está cerca de ti, mira su trabajo y reserva en segundos.</p>
-  <a class="btn" href="https://apps.apple.com/app/id6826927319">Descarga la app</a>
+  <div class="badges">
+    <a href="https://apps.apple.com/app/id6826927319"><img src="assets/badges/app-store-es.png" alt="Descárgalo en el App Store"></a>
+    <a href="https://play.google.com/store/apps/details?id=com.bastidasystems.barberlink"><img src="assets/badges/google-play-es.png" alt="Disponible en Google Play"></a>
+  </div>
   <img class="banner" src="assets/services2/lawn-banner.jpg" alt="Un profesional de jardinería trabajando">
 </div>
 
