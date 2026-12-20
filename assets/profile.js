@@ -53,8 +53,26 @@
     el('open-app').href='getaserv://b/'+encodeURIComponent(profile.slug || profile.id);
     el('open-app').textContent=copy('Open profile in GetAServ','Abrir perfil en GetAServ');
     el('download').textContent=copy('Book and contact this professional in the app.','Reserva y contacta a este profesional en la app.');
+    el('badge-ios').src='/assets/badges/app-store-'+(es?'es':'en')+'.png';
+    el('badge-android').src='/assets/badges/google-play-'+(es?'es':'en')+'.png';
   }
-  el('language').addEventListener('click',()=>{es=!es;render();});render();
+  el('language').addEventListener('click',()=>{es=!es;render();});
+  el('open-app').addEventListener('click',event=>{
+    const href=el('open-app').getAttribute('href');
+    if(!href||href==='#')return;
+    event.preventDefault();
+    let left=false;
+    window.addEventListener('pagehide',()=>{left=true;},{once:true});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)left=true;});
+    window.location.href=href;
+    setTimeout(()=>{
+      if(left||document.hidden)return;
+      const ua=navigator.userAgent;
+      if(/android/i.test(ua))window.location.href='https://play.google.com/store/apps/details?id=com.bastidasystems.barberlink';
+      else if(/iphone|ipad|ipod/i.test(ua))window.location.href='https://apps.apple.com/app/id6826927319';
+    },1200);
+  });
+  render();
   (async()=>{
     if (!valid) throw new Error('Invalid profile');
     const list=await read('rpc/mp_discovery_catalog',{});
