@@ -42,6 +42,10 @@
     const bio = profile.show_bio === false ? '' : profile.bio;
     el('bio').textContent = typeof bio === 'string' ? bio : ''; el('bio').hidden = !el('bio').textContent;
     el('address').textContent = address; el('address').hidden = !address;
+    const policies = typeof profile.policies === 'string' ? profile.policies.trim() : '';
+    el('policies').textContent = policies; el('policies').hidden = !policies;
+    el('directions').hidden = !address;
+    if (address) { el('directions').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address); el('directions').textContent = copy('Get directions','Cómo llegar'); }
     el('services-title').textContent = copy('Services','Servicios');
     el('services-card').hidden = !services.length; el('services').replaceChildren();
     for (const service of services) {
@@ -50,7 +54,7 @@
       price.textContent=new Intl.NumberFormat(es?'es-MX':'en-US',{style:'currency',currency:profile.currency==='MXN'?'MXN':'USD',currencyDisplay:'code'}).format(Number(service.price_cents)/100);
       row.append(name,price);el('services').append(row);
     }
-    el('open-app').href='getaserv://b/'+encodeURIComponent(profile.slug || profile.id);
+    el('open-app').href='barberlink://b/'+encodeURIComponent(profile.slug || profile.id);
     el('open-app').textContent=copy('Open profile in GetAServ','Abrir perfil en GetAServ');
     el('download').textContent=copy('Book and contact this professional in the app.','Reserva y contacta a este profesional en la app.');
     el('badge-ios').src='/assets/badges/app-store-'+(es?'es':'en')+'.png';

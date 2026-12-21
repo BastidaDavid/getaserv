@@ -20,7 +20,7 @@
   <main>
     <h1 id="heading">Continue in GetAServ</h1>
     <p id="message">Return to the app to check your Stripe account and continue from the remaining step.</p>
-    <a id="return" href="getaserv://tap-to-pay?connect=return">Return to GetAServ</a>
+    <a id="return" href="barberlink://tap-to-pay?connect=return">Return to GetAServ</a>
     <p id="note">Returning from Stripe does not confirm verification. GetAServ will check your account status.</p>
   </main>
   <script>
@@ -32,7 +32,7 @@
       const fragment = new URLSearchParams((window.location.hash || '').slice(1));
       const handoff = fragment.get('handoff');
       const error = fragment.get('error');
-      let link = 'getaserv://tap-to-pay?connect=' + action;
+      let link = 'barberlink://tap-to-pay?connect=' + action;
       if (fragment.getAll('handoff').length === 1 && /^[a-f0-9]{64}$/.test(handoff || '') && !error) link += '&handoff=' + handoff;
       else if (['cancelled', 'expired', 'unavailable', 'incompatible', 'failed'].includes(error) && fragment.getAll('error').length === 1) link += '&error=' + error;
       else if (handoff || error) link += '&error=expired';
