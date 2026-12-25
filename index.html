@@ -170,17 +170,6 @@
     </div>
   </div>
 
-  <p class="price" data-en="<b>First month free.</b> Then $9.99 USD/month. No commission per booking." data-es="<b>Primer mes gratis.</b> Después $9.99 USD al mes. Sin comisión por reserva."><b>First month free.</b> Then $9.99 USD/month. No commission per booking.</p>
-
-  <!-- Primary + secondary CTA -->
-  <div class="cta">
-    <div class="badges">
-      <a href="https://apps.apple.com/app/id6826927319" aria-label="Download on the App Store"><img id="badgeIos" src="https://getaserv.com/assets/badges/app-store-en.png" alt="Download on the App Store"></a>
-      <a href="https://play.google.com/store/apps/details?id=com.bastidasystems.barberlink" aria-label="Get it on Google Play"><img id="badgeAndroid" src="https://getaserv.com/assets/badges/google-play-en.png" alt="Get it on Google Play"></a>
-    </div>
-    <a class="cta-secondary" href="#download" data-en="I'm a professional — start free ↓" data-es="Soy profesional — empezar gratis ↓">I'm a professional — start free ↓</a>
-  </div>
-
   <!-- How it works (client side) -->
   <section>
     <h2 data-en="How it works" data-es="Cómo funciona">How it works</h2>
@@ -249,8 +238,6 @@
       el.innerHTML = es ? el.getAttribute('data-es') : el.getAttribute('data-en');
     });
     const suffix = es ? 'es' : 'en';
-    document.getElementById('badgeIos').src = 'https://getaserv.com/assets/badges/app-store-' + suffix + '.png';
-    document.getElementById('badgeAndroid').src = 'https://getaserv.com/assets/badges/google-play-' + suffix + '.png';
     document.querySelectorAll('.badge-img').forEach(img=>{
       img.src = 'https://getaserv.com/assets/badges/' + (img.alt.includes('App Store') ? 'app-store-' : 'google-play-') + suffix + '.png';
     });
