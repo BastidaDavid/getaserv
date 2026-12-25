@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GetAServ — Your clients book you, without the messages</title>
-<meta name="description" content="GetAServ connects you with barbers, hair stylists, nail techs, makeup artists, photographers, cleaners and more near you. Find your pro on the map and book in seconds.">
+<title>GetAServ — Book a local pro in seconds</title>
+<meta name="description" content="Find local pros near you — barbers, cleaners, electricians, nails and more — and book in seconds.">
 <link rel="icon" type="image/webp" href="assets/brand/getaserv-appicon.webp">
 <meta property="og:title" content="GetAServ">
 <meta property="og:description" content="Book trusted local pros near you — right on the map.">
@@ -12,26 +12,22 @@
 <meta property="og:url" content="https://getaserv.com/">
 <style>
   :root{
-    --orange:#FF6308; --orange-dark:#E04E00; --ink:#1C1C1E; --muted:#6B6B70;
-    --bg:#FFFFFF; --soft:#FFF4EC; --card:#FFFFFF; --line:#F0E6DE;
+    --orange:#F07000; --orange-dark:#D95F00; --ink:#1C1C1E; --muted:#6B6B70;
+    --bg:#FFFFFF; --soft:#FFF4EC; --card:#FFFFFF; --line:#F0E6DE; --blue:#0B85E5;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
-  .wrap{max-width:560px;margin:0 auto;padding:0 20px}
-  /* Top banner */
-  .banner{background:var(--ink);color:#fff;text-align:center;font-size:12.5px;font-weight:600;padding:5px 10px;line-height:1.35}
-  .banner b{color:var(--orange)}
-  .banner .nc{display:inline-block;background:var(--orange);color:#fff;font-weight:800;font-size:12px;padding:1px 7px;border-radius:5px;margin-left:5px}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
   /* Header */
-  header{display:flex;align-items:center;justify-content:space-between;padding:16px 0 4px;position:relative;border-bottom:1px solid #E8EBEF}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 0;position:relative;border-bottom:1px solid #E8EBEF}
   .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink)}
   .brand-symbol{height:34px;width:34px;object-fit:contain;display:block}
   .brand-name{font-size:23px;font-weight:800;letter-spacing:-.4px;line-height:1}
-  .nav-right{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .nav-right{display:flex;align-items:center;gap:8px;margin-left:auto}
   .langswitch{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:600;border:1px solid #E8EBEF;padding:7px 16px;border-radius:999px;white-space:nowrap;background:#fff}
   .langswitch button{background:none;border:0;padding:0;font:inherit;cursor:pointer;color:var(--ink);opacity:.5}
-  .langswitch button:hover{color:#0B85E5;opacity:1}
-  .langswitch button.langon{color:#0B85E5;font-weight:800;opacity:1}
+  .langswitch button:hover{color:var(--blue);opacity:1}
+  .langswitch button.langon{color:var(--blue);font-weight:800;opacity:1}
   .langswitch .langsep{color:#E8EBEF;font-weight:400}
   .burger{display:block;background:none;border:0;padding:8px;cursor:pointer}
   .burger svg{display:block}
@@ -39,78 +35,61 @@
   .mainnav.open{display:flex}
   .mainnav a{color:var(--ink);text-decoration:none;margin:0;padding:10px 0;font-size:16px;border-top:1px solid #E8EBEF}
   .mainnav a:first-child{border-top:0}
-  .mainnav a.hl{color:#0B85E5}
+  .mainnav a.hl{color:var(--blue);font-weight:700}
+  @media (min-width:760px){
+    .burger{display:none}
+    .mainnav{display:flex;position:static;flex-direction:row;background:none;border:0;padding:0;gap:26px}
+    .mainnav a{padding:0;font-size:15.5px;border:0}
+  }
   /* Hero */
-  .hero{padding:22px 0 8px;text-align:left}
-  .hero h1{font-size:34px;line-height:1.12;font-weight:800;letter-spacing:-.5px}
+  .hero{padding:38px 0 6px;text-align:center}
+  .hero-logo{width:158px;height:auto;display:block;margin:0 auto}
+  .hero h1{font-size:clamp(31px,6vw,46px);line-height:1.12;font-weight:800;letter-spacing:-.5px;margin-top:20px}
   .hero h1 .hl{color:var(--orange)}
-  .hero p.sub{margin-top:12px;font-size:16.5px;color:var(--muted)}
-
-  /* Free hero block */
-  .freebox{margin:20px 0 4px;background:var(--ink);border-radius:18px;padding:24px 18px;text-align:center;color:#fff}
-  .freebox .big{font-size:42px;font-weight:800;letter-spacing:-.5px;line-height:1.05}
-  .freebox .big span{color:var(--orange)}
-  .freebox .small{margin-top:8px;font-size:14.5px;color:#D8D8DC}
-  .freebox .ctabtn{display:inline-block;margin-top:16px;background:var(--orange);color:#fff;font-weight:800;font-size:17px;text-decoration:none;padding:13px 26px;border-radius:999px}
-  .freebox .ctabtn:active{transform:scale(.98)}
-  /* More benefits toggle */
-  .morebtn{display:block;width:100%;margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;font:inherit;font-size:15px;font-weight:700;color:var(--orange-dark);cursor:pointer}
-  .more-tools{display:none;margin-top:10px}
-  .more-tools.open{display:grid}
-  /* Tool bullets */
-  .tools{margin:22px 0 6px;display:grid;gap:10px}
-  .tool{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
-  .tool .ic{flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:var(--orange);display:flex;align-items:center;justify-content:center}
-  .tool .ic svg{width:21px;height:21px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .tool h3{font-size:15.5px;font-weight:700}
-  .tool p{font-size:13.5px;color:var(--muted)}
-  /* Price */
-  .price{margin:18px 0 4px;font-size:15px;text-align:center}
-  .price b{color:var(--orange-dark)}
-  /* CTAs */
-  .cta{padding:14px 0 4px;text-align:center}
-  .badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-  .badges a img{height:46px;display:block}
-  .cta-secondary{display:inline-block;margin-top:16px;font-weight:700;font-size:15.5px;color:var(--orange-dark);text-decoration:none;border-bottom:2px solid var(--orange);padding-bottom:2px}
-  .top-badges .badges{gap:8px;margin-top:8px}
-  .top-badges .cta-secondary{margin-top:0}
+  .hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .btn{display:inline-block;font-weight:800;font-size:16.5px;text-decoration:none;padding:14px 26px;border-radius:999px}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--orange);color:#fff}
+  .btn-ghost{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+  .badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .badges a img{height:44px;display:block}
+  .hero-video{margin-top:26px}
+  .hero-video video{width:min(340px,86vw);border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,.18);display:block;margin:0 auto;background:#000}
   /* Sections */
-  section{padding:30px 0 4px}
-  h2{font-size:22px;font-weight:800;letter-spacing:-.3px}
-  .sec-sub{color:var(--muted);font-size:14.5px;margin-top:5px}
-  /* Pro cards */
-  .pros{display:grid;gap:12px;margin-top:16px}
-  .pro{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;color:var(--ink);box-shadow:0 1px 3px rgba(28,28,30,.05)}
-  .pro:active{transform:scale(.99)}
-  .avatar{flex:0 0 52px;width:52px;height:52px;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center}
-  .pro h3{font-size:16px;font-weight:700}
-  .pro p{font-size:13.5px;color:var(--muted)}
-  .pro .go{margin-left:auto;color:var(--orange);font-weight:800;font-size:20px}
+  section{padding:36px 0 6px}
+  h2{font-size:23px;font-weight:800;letter-spacing:-.3px;text-align:center}
+  /* Categories */
+  .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+  .cat{display:flex;flex-direction:column;align-items:center;gap:9px;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:17px 6px 14px;text-decoration:none;color:var(--ink)}
+  .cat:active{transform:scale(.98)}
+  .cat svg{width:30px;height:30px;stroke:var(--orange);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .cat span{font-size:13.5px;font-weight:700;text-align:center;line-height:1.2}
+  @media (min-width:760px){.cats{grid-template-columns:repeat(5,1fr);gap:12px}}
+  @media (min-width:1024px){.cats{grid-template-columns:repeat(7,1fr)}}
   /* Steps */
-  .steps{display:grid;gap:12px;margin-top:16px}
-  .step{display:flex;gap:13px;align-items:flex-start}
-  .step .n{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
-  .step h3{font-size:15.5px;font-weight:700}
-  .step p{font-size:13.5px;color:var(--muted)}
-  /* Final CTA + footer */
-  .final{margin:34px 0 0;background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:22px 18px;text-align:center}
-  .final h2{font-size:20px}
-  footer{padding:26px 0 34px;text-align:center;color:var(--muted);font-size:12.5px}
-  .mock-tag{display:inline-block;background:#FFE3D1;color:var(--orange-dark);font-size:11px;font-weight:800;letter-spacing:.6px;border-radius:6px;padding:3px 8px;margin-bottom:10px}
+  .steps{display:grid;gap:18px;margin-top:22px;text-align:center}
+  .step .ic{width:58px;height:58px;margin:0 auto;border-radius:50%;background:var(--soft);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+  .step .ic svg{width:28px;height:28px;stroke:var(--orange);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .step h3{font-size:16px;font-weight:800;margin-top:10px}
+  @media (min-width:760px){.steps{grid-template-columns:repeat(3,1fr)}}
+  /* Pro block */
+  .probox{margin:40px 0 0;background:var(--ink);border-radius:22px;padding:30px 20px 28px;text-align:center;color:#fff}
+  .protag{display:inline-block;background:var(--orange);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:1.2px;border-radius:6px;padding:4px 10px}
+  .probox .big{font-size:clamp(36px,8vw,46px);font-weight:800;letter-spacing:-.5px;line-height:1.05;margin-top:14px}
+  .probox .big span{color:var(--orange)}
+  .probox .small{margin-top:8px;font-size:14.5px;color:#D8D8DC}
+  .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:700}
+  .chip svg{width:17px;height:17px;stroke:var(--orange);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .probox .badges{margin-top:20px}
+  /* Footer */
+  footer{padding:34px 0 38px;text-align:center;color:var(--muted);font-size:13px}
+  footer .flinks{margin-bottom:10px}
+  footer .flinks a{color:var(--muted);text-decoration:none;margin:0 9px;font-weight:600}
+  footer .flinks a:hover{color:var(--blue)}
 </style>
 </head>
 <body>
-
-<div class="banner" data-en="GetAServ Pro: first month <b>FREE</b>, then $9.99 USD/month <span class='nc'>No commission per booking!</span>" data-es="GetAServ Pro: primer mes <b>GRATIS</b>, después $9.99 USD al mes <span class='nc'>¡Sin comisión por reserva!</span>">GetAServ Pro: first month <b>FREE</b>, then $9.99 USD/month <span class="nc">No commission per booking!</span></div>
-
-<div class="top-badges" style="padding:8px 0 0;text-align:center">
-  <a class="cta-secondary" href="#download" data-en="I'm a professional — start free ↓" data-es="Soy profesional — empezar gratis ↓">I'm a professional — start free ↓</a>
-  <div class="badges">
-    <a href="https://apps.apple.com/app/id6826927319" aria-label="Download on the App Store"><img class="badge-img" src="https://getaserv.com/assets/badges/app-store-en.png" alt="Download on the App Store" style="height:34px"></a>
-    <a href="https://play.google.com/store/apps/details?id=com.bastidasystems.barberlink" aria-label="Get it on Google Play"><img class="badge-img" src="https://getaserv.com/assets/badges/google-play-en.png" alt="Get it on Google Play" style="height:34px"></a>
-  </div>
-</div>
-
 <div class="wrap">
   <header>
     <a class="brand" href="https://getaserv.com/" aria-label="GetAServ home">
@@ -130,122 +109,90 @@
     </nav>
   </header>
 
-  <!-- HERO: tools-first, for professionals -->
+  <!-- HERO -->
   <div class="hero">
-    <h1 data-en='Your clients book you — <span class="hl">without the messages.</span>' data-es='Tus clientes te agendan solos, <span class="hl">sin mensajes.</span>'>Your clients book you — <span class="hl">without the messages.</span></h1>
-    <p class="sub" data-en="The booking tool for service professionals — barbers, cleaners, electricians, nail techs and more." data-es="La herramienta de reservas para profesionales de servicios: barberos, limpieza, electricistas, uñas y más.">The booking tool for service professionals — barbers, cleaners, electricians, nail techs and more.</p>
-  </div>
-
-  <!-- FREE: el mensaje principal -->
-  <div class="freebox">
-    <div class="big" data-en="1 MONTH <span>FREE</span>" data-es="1 MES <span>GRATIS</span>">1 MONTH <span>FREE</span></div>
-    <p class="small" data-en="Then $9.99 USD/month. No booking commission." data-es="Después $9.99 USD al mes. Sin comisión por reserva.">Then $9.99 USD/month. No booking commission.</p>
-    <a class="ctabtn" href="#download" data-en="Register free and try it" data-es="Regístrate gratis y pruébalo">Register free and try it</a>
-  </div>
-
-  <!-- Beneficios: 3 visibles + 3 en "ver más" -->
-  <div class="tools">
-    <div class="tool">
-      <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
-      <div>
-        <h3 data-en="Your agenda organizes itself" data-es="Tu agenda se organiza sola">Your agenda organizes itself</h3>
-        <p data-en="Month, week and day views. No overlaps, no double bookings." data-es="Vista por mes, semana y día. Sin encimadas, sin dobles reservas.">Month, week and day views. No overlaps, no double bookings.</p>
-      </div>
+    <img class="hero-logo" src="assets/brand/getaserv-logo.webp" alt="GetAServ">
+    <h1 data-en='Book a local pro <span class="hl">in seconds.</span>' data-es='Reserva un profesional <span class="hl">en segundos.</span>'>Book a local pro <span class="hl">in seconds.</span></h1>
+    <div class="hero-btns">
+      <a class="btn btn-primary" href="categories.html" data-en="Find a professional" data-es="Encuentra un profesional">Find a professional</a>
+      <a class="btn btn-ghost" href="#download" data-en="Join as a professional" data-es="Únete como profesional">Join as a professional</a>
     </div>
-    <div class="tool">
-      <div class="ic"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></div>
-      <div>
-        <h3 data-en="Automatic reminders" data-es="Recordatorios automáticos">Automatic reminders</h3>
-        <p data-en="Your clients get reminded by email — fewer no-shows, less chasing." data-es="Tus clientes reciben recordatorio por correo: menos faltas, menos persecución.">Your clients get reminded by email — fewer no-shows, less chasing.</p>
-      </div>
+    <div class="badges">
+      <a href="https://apps.apple.com/app/id6826927319" aria-label="Download on the App Store"><img class="badge-img" src="https://getaserv.com/assets/badges/app-store-en.png" alt="Download on the App Store"></a>
+      <a href="https://play.google.com/store/apps/details?id=com.bastidasystems.barberlink" aria-label="Get it on Google Play"><img class="badge-img" src="https://getaserv.com/assets/badges/google-play-en.png" alt="Get it on Google Play"></a>
     </div>
-    <div class="tool">
-      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-      <div>
-        <h3 data-en="Clients pick their time themselves" data-es="Tus clientes eligen su hora solos">Clients pick their time themselves</h3>
-        <p data-en="They see your real availability and book in under a minute — no account needed." data-es="Ven tu disponibilidad real y agendan en menos de un minuto, sin crear cuenta.">They see your real availability and book in under a minute — no account needed.</p>
-      </div>
-    </div>
-  </div>
-  <button class="morebtn" type="button" id="moreBtn" aria-expanded="false" data-en="See more benefits +" data-es="Ver más beneficios +">See more benefits +</button>
-  <div class="tools more-tools" id="moreTools">
-    <div class="tool">
-      <div class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></div>
-      <div>
-        <h3 data-en="Your own booking link + QR code" data-es="Tu propio link de reservas + código QR">Your own booking link + QR code</h3>
-        <p data-en="Share it anywhere — your clients land right on your profile." data-es="Compártelo donde quieras: tus clientes llegan directo a tu perfil.">Share it anywhere — your clients land right on your profile.</p>
-      </div>
-    </div>
-    <div class="tool">
-      <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
-      <div>
-        <h3 data-en="Clients can also find you in the app" data-es="También te encuentran en la app">Clients can also find you in the app</h3>
-        <p data-en="Your profile appears in the GetAServ directory and map, so new clients near you can discover and book you." data-es="Tu perfil aparece en el directorio y el mapa de GetAServ, para que clientes nuevos cerca de ti te descubran y te agenden.">Your profile appears in the GetAServ directory and map, so new clients near you can discover and book you.</p>
-      </div>
-    </div>
-    <div class="tool">
-      <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 2.8V11c0 4.6-3 7.7-7 9.2C8 18.7 5 15.6 5 11V5.8z"/><path d="M12 7.5v9M14.6 9.3c-.5-.8-1.5-1.3-2.6-1.3-1.5 0-2.7.8-2.7 2 0 2.7 5.4 1.7 5.4 4.2 0 1.2-1.2 2-2.7 2-1.1 0-2.1-.5-2.6-1.3"/></svg></div>
-      <div>
-        <h3 data-en="Deposits to book" data-es="Depósitos para reservar">Deposits to book</h3>
-        <p data-en="Ask for a deposit when a client books — if they cancel late or don't show up, you keep it." data-es="Pide un depósito cuando un cliente reserva: si cancela tarde o no llega, te lo quedas.">Ask for a deposit when a client books — if they cancel late or don't show up, you keep it.</p>
-      </div>
+    <div class="hero-video">
+      <video autoplay muted loop playsinline preload="metadata" poster="https://getaserv.com/assets/video/poster-en2.jpg">
+        <source src="https://getaserv.com/assets/video/getaserv-comercial-en2.mp4" type="video/mp4">
+      </video>
     </div>
   </div>
 
-  <!-- How it works (client side) -->
+  <!-- CATEGORIES -->
   <section>
-    <h2 data-en="How it works for clients" data-es="Cómo funciona para clientes">How it works for clients</h2>
+    <h2 data-en="Categories" data-es="Categorías">Categories</h2>
+    <div class="cats">
+      <a class="cat" href="categories.html"><svg viewBox="0 0 24 24"><path d="M2.5 20h19"/><path d="M4 17h16"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 10V8.5"/><circle cx="12" cy="7" r="1.1"/></svg><span data-en="Food" data-es="Comida">Food</span></a>
+      <a class="cat" href="categories.html"><svg viewBox="0 0 24 24"><path d="M11 4l1.7 4.6 4.8 1.4-4.8 1.4L11 16l-1.7-4.6L4.5 10l4.8-1.4z"/><path d="M18.5 3.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/><path d="M18 15.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/></svg><span data-en="Cleaning" data-es="Limpieza">Cleaning</span></a>
+      <a class="cat" href="categories.html"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span data-en="Mechanics" data-es="Mecánicos">Mechanics</span></a>
+      <a class="cat" href="categories.html"><svg viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg><span data-en="Auto Body" data-es="Hojalatería">Auto Body</span></a>
+      <a class="cat" href="categories.html"><svg viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg><span data-en="Lawn Care" data-es="Jardinería">Lawn Care</span></a>
+      <a class="cat" href="categories.html"><svg viewBox="0 0 24 24"><path d="m15 12-8.4 8.4a2.1 2.1 0 1 1-3-3L12 9"/><path d="m17.6 15.4 3.9-3.9"/><path d="M21.5 11.5 19.6 9.6A2 2 0 0 1 19 8.2V7l-2.3-2.3a6 6 0 0 0-4.2-1.8L9 2.9l.9.8A6.2 6.2 0 0 1 12 8.4V10l2 2h1.2a2 2 0 0 1 1.4.6l1.9 1.9"/></svg><span data-en="Handyman" data-es="Handyman">Handyman</span></a>
+      <a class="cat" href="categories.html"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span data-en="Home Repairs" data-es="Reparaciones">Home Repairs</span></a>
+      <a class="cat" href="categories.html"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="10" r="1.8"/><circle cx="9.5" cy="5.5" r="1.8"/><circle cx="14.5" cy="5.5" r="1.8"/><circle cx="18.5" cy="10" r="1.8"/><path d="M12 11.5c2.8 0 5.5 2.4 5.5 5 0 1.7-1.3 2.7-3 2.4-1-.2-2-.2-3 0-1.7.3-3-.7-3-2.4 0-2.6 2.7-5 5.5-5z"/></svg><span data-en="Pets" data-es="Mascotas">Pets</span></a>
+      <a class="cat" href="categories.html"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg><span data-en="Barbers" data-es="Barberos">Barbers</span></a>
+      <a class="cat" href="categories.html"><svg viewBox="0 0 24 24"><path d="M5 3v18"/><path d="M5 5h12"/><path d="M5 9h12"/><path d="M5 13h12"/><path d="M5 17h12"/></svg><span data-en="Hair Stylists" data-es="Estilistas">Hair Stylists</span></a>
+      <a class="cat" href="categories.html"><svg viewBox="0 0 24 24"><rect x="10" y="3" width="4" height="6" rx="1"/><path d="M12 9v3"/><path d="M8.5 12h7l1 8A1.5 1.5 0 0 1 15 21.5H9A1.5 1.5 0 0 1 7.5 20l1-8z"/></svg><span data-en="Nails" data-es="Nails">Nails</span></a>
+      <a class="cat" href="categories.html"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M5 5.5 3.5 3.5"/><path d="M12 4.5V2.5"/><path d="m19 5.5 1.5-2"/></svg><span data-en="Lash &amp; Brow" data-es="Pestañas y cejas">Lash &amp; Brow</span></a>
+      <a class="cat" href="categories.html"><svg viewBox="0 0 24 24"><path d="M10 2.5c1.8 1.5 2.5 3 2.5 5.5v3h-5V8c0-2.5.7-4 2.5-5.5z"/><path d="M6.5 11h11v10h-11z"/><path d="M6.5 14h11"/></svg><span data-en="Makeup" data-es="Maquillaje">Makeup</span></a>
+      <a class="cat" href="categories.html"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span data-en="Photographers" data-es="Fotógrafos">Photographers</span></a>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section>
+    <h2 data-en="How it works" data-es="Cómo funciona">How it works</h2>
     <div class="steps">
       <div class="step">
-        <div class="n">1</div>
-        <div>
-          <h3 data-en="Find your pro" data-es="Encuentra a tu profesional">Find your pro</h3>
-          <p data-en="Open their link or find them in the app." data-es="Abre su link o búscalo en la app.">Open their link or find them in the app.</p>
-        </div>
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+        <h3 data-en="Find your pro" data-es="Encuentra a tu profesional">Find your pro</h3>
       </div>
       <div class="step">
-        <div class="n">2</div>
-        <div>
-          <h3 data-en="Pick a time" data-es="Elige tu hora">Pick a time</h3>
-          <p data-en="Book in under a minute, as a guest." data-es="Agenda en menos de un minuto, como invitado.">Book in under a minute, as a guest.</p>
-        </div>
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3 data-en="Pick a time" data-es="Elige tu hora">Pick a time</h3>
       </div>
       <div class="step">
-        <div class="n">3</div>
-        <div>
-          <h3 data-en="Pay the deposit" data-es="Paga el depósito">Pay the deposit</h3>
-          <p data-en="A small deposit locks in your booking." data-es="Un depósito aparta tu reservación.">A small deposit locks in your booking.</p>
-        </div>
-      </div>
-      <div class="step">
-        <div class="n">4</div>
-        <div>
-          <h3 data-en="Pay at your appointment" data-es="Paga en tu cita">Pay at your appointment</h3>
-          <p data-en="Pay the rest when the service is done — cash, transfer, Zelle, Cash App, or Tap to Pay where available." data-es="Paga el resto al terminar el servicio: efectivo, transferencia, Zelle, Cash App o Tap to Pay donde esté disponible.">Pay the rest when the service is done — cash, transfer, Zelle, Cash App, or Tap to Pay where available.</p>
-        </div>
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg></div>
+        <h3 data-en="Show up &amp; pay" data-es="Llega y paga">Show up &amp; pay</h3>
       </div>
     </div>
   </section>
 
-  <!-- Final CTA -->
-  <div class="final" id="download">
-    <h2 data-en="Ready to fill your agenda?" data-es="¿Listo para llenar tu agenda?">Ready to fill your agenda?</h2>
-    <p class="price" data-en="<b>First month free.</b> Then $9.99 USD/month." data-es="<b>Primer mes gratis.</b> Después $9.99 USD al mes."><b>First month free.</b> Then $9.99 USD/month.</p>
-    <div class="badges" style="margin-top:12px">
-      <a href="https://apps.apple.com/app/id6826927319" aria-label="Download on the App Store"><img class="badge-img" src="https://getaserv.com/assets/badges/app-store-en.png" alt="Download on the App Store" style="height:46px"></a>
-      <a href="https://play.google.com/store/apps/details?id=com.bastidasystems.barberlink" aria-label="Get it on Google Play"><img class="badge-img" src="https://getaserv.com/assets/badges/google-play-en.png" alt="Get it on Google Play" style="height:46px"></a>
+  <!-- FOR PROFESSIONALS / DOWNLOAD -->
+  <div class="probox" id="download">
+    <span class="protag" data-en="FOR PROFESSIONALS" data-es="PARA PROFESIONALES">FOR PROFESSIONALS</span>
+    <div class="big" data-en="1 MONTH <span>FREE</span>" data-es="1 MES <span>GRATIS</span>">1 MONTH <span>FREE</span></div>
+    <p class="small" data-en="Then $9.99 USD/month. No booking commission." data-es="Después $9.99 USD al mes. Sin comisión por reserva.">Then $9.99 USD/month. No booking commission.</p>
+    <div class="chips">
+      <span class="chip"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span data-en="Automatic agenda" data-es="Agenda automática">Automatic agenda</span></span>
+      <span class="chip"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span data-en="Automatic reminders" data-es="Recordatorios">Automatic reminders</span></span>
+      <span class="chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M15 8.6c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3.1 6 2 6 4.7 0 1.3-1.3 2.2-3 2.2-1.3 0-2.4-.6-3-1.5"/></svg><span data-en="Deposits" data-es="Depósitos">Deposits</span></span>
+    </div>
+    <div class="badges">
+      <a href="https://apps.apple.com/app/id6826927319" aria-label="Download on the App Store"><img class="badge-img" src="https://getaserv.com/assets/badges/app-store-en.png" alt="Download on the App Store"></a>
+      <a href="https://play.google.com/store/apps/details?id=com.bastidasystems.barberlink" aria-label="Get it on Google Play"><img class="badge-img" src="https://getaserv.com/assets/badges/google-play-en.png" alt="Get it on Google Play"></a>
     </div>
   </div>
 
-  <!-- Video (el mismo comercial que ya tiene la página en vivo) -->
-  <div class="video-final" style="padding:18px 0 6px;text-align:center">
-    <h2 data-en="See GetAServ in action" data-es="Mira GetAServ en acción" style="margin:0 0 12px">See GetAServ in action</h2>
-    <video autoplay muted loop playsinline preload="metadata" poster="https://getaserv.com/assets/video/poster-en2.jpg" style="width:100%;max-width:340px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.18)">
-      <source src="https://getaserv.com/assets/video/getaserv-comercial-en2.mp4" type="video/mp4">
-    </video>
-  </div>
-
-  <footer>GetAServ · Bastida Systems<br><span data-en="Booking tools for service professionals." data-es="Herramientas de reservas para profesionales de servicios.">Booking tools for service professionals.</span></footer>
+  <footer>
+    <div class="flinks">
+      <a href="legal/privacy.en.html" data-en="Privacy Policy" data-es="Política de privacidad">Privacy Policy</a>
+      <a href="legal/terms.en.html" data-en="Terms of Service" data-es="Términos del servicio">Terms of Service</a>
+      <a href="delete-account/" data-en="Delete account" data-es="Eliminar cuenta">Delete account</a>
+      <a href="mailto:bastidasystems@gmail.com" data-en="Support" data-es="Soporte">Support</a>
+    </div>
+    <div data-en="© 2026 Bastida Systems LLC. All rights reserved." data-es="© 2026 Bastida Systems LLC. Todos los derechos reservados.">© 2026 Bastida Systems LLC. All rights reserved.</div>
+  </footer>
 </div>
 
 <script>
@@ -263,17 +210,10 @@
     document.querySelectorAll('.badge-img').forEach(img=>{
       img.src = 'https://getaserv.com/assets/badges/' + (img.alt.includes('App Store') ? 'app-store-' : 'google-play-') + suffix + '.png';
     });
-    document.title = es ? 'GetAServ — Tus clientes te agendan solos, sin mensajes' : 'GetAServ — Your clients book you, without the messages';
+    document.title = es ? 'GetAServ — Reserva un profesional en segundos' : 'GetAServ — Book a local pro in seconds';
   }
   btnEs.addEventListener('click', ()=>{ if(!es){ es = true; apply(); } });
   btnEn.addEventListener('click', ()=>{ if(es){ es = false; apply(); } });
-  var moreBtn = document.getElementById('moreBtn');
-  var moreTools = document.getElementById('moreTools');
-  moreBtn.addEventListener('click', function () {
-    var open = moreTools.classList.toggle('open');
-    moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    moreBtn.textContent = open ? (es ? 'Ver menos \u2212' : 'Show less \u2212') : (es ? 'Ver m\u00e1s beneficios +' : 'See more benefits +');
-  });
   var burger = document.getElementById('burger');
   var nav = document.getElementById('mainnav');
   burger.addEventListener('click', function () {
