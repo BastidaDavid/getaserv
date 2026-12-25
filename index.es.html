@@ -45,6 +45,18 @@
   .hero h1{font-size:34px;line-height:1.12;font-weight:800;letter-spacing:-.5px}
   .hero h1 .hl{color:var(--orange)}
   .hero p.sub{margin-top:12px;font-size:16.5px;color:var(--muted)}
+
+  /* Free hero block */
+  .freebox{margin:20px 0 4px;background:var(--ink);border-radius:18px;padding:24px 18px;text-align:center;color:#fff}
+  .freebox .big{font-size:42px;font-weight:800;letter-spacing:-.5px;line-height:1.05}
+  .freebox .big span{color:var(--orange)}
+  .freebox .small{margin-top:8px;font-size:14.5px;color:#D8D8DC}
+  .freebox .ctabtn{display:inline-block;margin-top:16px;background:var(--orange);color:#fff;font-weight:800;font-size:17px;text-decoration:none;padding:13px 26px;border-radius:999px}
+  .freebox .ctabtn:active{transform:scale(.98)}
+  /* More benefits toggle */
+  .morebtn{display:block;width:100%;margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;font:inherit;font-size:15px;font-weight:700;color:var(--orange-dark);cursor:pointer}
+  .more-tools{display:none;margin-top:10px}
+  .more-tools.open{display:grid}
   /* Tool bullets */
   .tools{margin:22px 0 6px;display:grid;gap:10px}
   .tool{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
@@ -121,10 +133,17 @@
   <!-- HERO: tools-first, for professionals -->
   <div class="hero">
     <h1 data-en='Your clients book you — <span class="hl">without the messages.</span>' data-es='Tus clientes te agendan solos, <span class="hl">sin mensajes.</span>'>Your clients book you — <span class="hl">without the messages.</span></h1>
-    <p class="sub" data-en="GetAServ is the booking tool for service professionals: barbers, nail techs, stylists, cleaners, electricians, mechanics and more. No more back-and-forth texts to set an appointment." data-es="GetAServ es la herramienta de reservas para profesionales de servicios: barberos, técnicos de uñas, estilistas, limpieza, electricistas, mecánicos y más. Se acabó el ir y venir de mensajes para apartar una cita.">GetAServ is the booking tool for service professionals: barbers, nail techs, stylists, cleaners, electricians, mechanics and more. No more back-and-forth texts to set an appointment.</p>
+    <p class="sub" data-en="The booking tool for service professionals — barbers, cleaners, electricians, nail techs and more." data-es="La herramienta de reservas para profesionales de servicios: barberos, limpieza, electricistas, uñas y más.">La herramienta de reservas para profesionales de servicios: barberos, limpieza, electricistas, uñas y más.</p>
   </div>
 
-  <!-- The 5 tools (orden dictado por Rodrigo) -->
+  <!-- FREE: el mensaje principal -->
+  <div class="freebox">
+    <div class="big" data-en="1 MONTH <span>FREE</span>" data-es="1 MES <span>GRATIS</span>">1 MES <span>GRATIS</span></div>
+    <p class="small" data-en="Then $9.99 USD/month. No booking commission." data-es="Después $9.99 USD al mes. Sin comisión por reserva.">Después $9.99 USD al mes. Sin comisión por reserva.</p>
+    <a class="ctabtn" href="#download" data-en="Register free and try it" data-es="Regístrate gratis y pruébalo">Regístrate gratis y pruébalo</a>
+  </div>
+
+  <!-- Beneficios: 3 visibles + 3 en "ver más" -->
   <div class="tools">
     <div class="tool">
       <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
@@ -147,6 +166,9 @@
         <p data-en="They see your real availability and book in under a minute — no account needed." data-es="Ven tu disponibilidad real y agendan en menos de un minuto, sin crear cuenta.">They see your real availability and book in under a minute — no account needed.</p>
       </div>
     </div>
+  </div>
+  <button class="morebtn" type="button" id="moreBtn" aria-expanded="false" data-en="See more benefits +" data-es="Ver más beneficios +">Ver más beneficios +</button>
+  <div class="tools more-tools" id="moreTools">
     <div class="tool">
       <div class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></div>
       <div>
@@ -177,29 +199,29 @@
       <div class="step">
         <div class="n">1</div>
         <div>
-          <h3 data-en="Find your pro" data-es="Encuentra a tu profesional">Find your pro</h3>
-          <p data-en="Open their link or find them in the app, near you." data-es="Abre su link o búscalo en la app, cerca de ti.">Open their link or find them in the app, near you.</p>
+          <h3 data-en="Find your pro" data-es="Encuentra a tu profesional">Encuentra a tu profesional</h3>
+          <p data-en="Open their link or find them in the app." data-es="Abre su link o búscalo en la app.">Abre su link o búscalo en la app.</p>
         </div>
       </div>
       <div class="step">
         <div class="n">2</div>
         <div>
-          <h3 data-en="Pick a time" data-es="Elige tu hora">Pick a time</h3>
-          <p data-en="Choose your service and a time that works — booked in under a minute, as a guest." data-es="Elige tu servicio y la hora que te queda: agendado en menos de un minuto, como invitado.">Choose your service and a time that works — booked in under a minute, as a guest.</p>
+          <h3 data-en="Pick a time" data-es="Elige tu hora">Elige tu hora</h3>
+          <p data-en="Book in under a minute, as a guest." data-es="Agenda en menos de un minuto, como invitado.">Agenda en menos de un minuto, como invitado.</p>
         </div>
       </div>
       <div class="step">
         <div class="n">3</div>
         <div>
-          <h3 data-en="Pay the deposit" data-es="Paga el depósito">Pay the deposit</h3>
-          <p data-en="A small deposit locks in your booking." data-es="Un depósito aparta tu reservación.">A small deposit locks in your booking.</p>
+          <h3 data-en="Pay the deposit" data-es="Paga el depósito">Paga el depósito</h3>
+          <p data-en="A small deposit locks in your booking." data-es="Un depósito aparta tu reservación.">Un depósito aparta tu reservación.</p>
         </div>
       </div>
       <div class="step">
         <div class="n">4</div>
         <div>
-          <h3 data-en="Pay at your appointment" data-es="Paga en tu cita">Pay at your appointment</h3>
-          <p data-en="Pay your professional the rest when the service is done — cash, transfer, Zelle, Cash App, or Tap to Pay where available." data-es="Le pagas a tu profesional el resto al terminar el servicio: efectivo, transferencia, Zelle, Cash App o Tap to Pay donde esté disponible.">Pay your professional the rest when the service is done — cash, transfer, Zelle, Cash App, or Tap to Pay where available.</p>
+          <h3 data-en="Pay at your appointment" data-es="Paga en tu cita">Paga en tu cita</h3>
+          <p data-en="Pay the rest when the service is done — cash, transfer, Zelle, Cash App, or Tap to Pay where available." data-es="Paga el resto al terminar el servicio: efectivo, transferencia, Zelle, Cash App o Tap to Pay donde esté disponible.">Paga el resto al terminar el servicio: efectivo, transferencia, Zelle, Cash App o Tap to Pay donde esté disponible.</p>
         </div>
       </div>
     </div>
@@ -245,6 +267,13 @@
   }
   btnEs.addEventListener('click', ()=>{ if(!es){ es = true; apply(); } });
   btnEn.addEventListener('click', ()=>{ if(es){ es = false; apply(); } });
+  var moreBtn = document.getElementById('moreBtn');
+  var moreTools = document.getElementById('moreTools');
+  moreBtn.addEventListener('click', function () {
+    var open = moreTools.classList.toggle('open');
+    moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    moreBtn.textContent = open ? (es ? 'Ver menos \u2212' : 'Show less \u2212') : (es ? 'Ver m\u00e1s beneficios +' : 'See more benefits +');
+  });
   var burger = document.getElementById('burger');
   var nav = document.getElementById('mainnav');
   burger.addEventListener('click', function () {
