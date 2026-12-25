@@ -23,11 +23,23 @@
   .banner b{color:var(--orange)}
   .banner .nc{display:inline-block;background:var(--orange);color:#fff;font-weight:800;font-size:12px;padding:1px 7px;border-radius:5px;margin-left:5px}
   /* Header */
-  header{display:flex;align-items:center;justify-content:space-between;padding:16px 0 4px}
-  .logo{font-size:26px;font-weight:800;letter-spacing:-.5px}
-  .logo span{color:var(--orange)}
-  .lang-btn{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink)}
-  .lang-btn:active{transform:scale(.97)}
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px 0 4px;position:relative}
+  .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink)}
+  .brand-symbol{height:34px;width:34px;object-fit:contain;display:block}
+  .brand-name{font-size:23px;font-weight:800;letter-spacing:-.4px;line-height:1}
+  .nav-right{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .langswitch{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:600;border:1px solid #E8EBEF;padding:7px 16px;border-radius:999px;white-space:nowrap;background:#fff}
+  .langswitch button{background:none;border:0;padding:0;font:inherit;cursor:pointer;color:var(--ink);opacity:.5}
+  .langswitch button:hover{color:#0B85E5;opacity:1}
+  .langswitch button.langon{color:#0B85E5;font-weight:800;opacity:1}
+  .langswitch .langsep{color:#E8EBEF;font-weight:400}
+  .burger{display:block;background:none;border:0;padding:8px;cursor:pointer}
+  .burger svg{display:block}
+  .mainnav{display:none;position:absolute;top:100%;left:-20px;right:-20px;background:#F2F4F7;border-bottom:1px solid #E8EBEF;flex-direction:column;padding:8px 20px 14px;z-index:50}
+  .mainnav.open{display:flex}
+  .mainnav a{color:var(--ink);text-decoration:none;margin:0;padding:10px 0;font-size:16px;border-top:1px solid #E8EBEF}
+  .mainnav a:first-child{border-top:0}
+  .mainnav a.hl{color:#0B85E5}
   /* Hero */
   .hero{padding:22px 0 8px;text-align:left}
   .hero h1{font-size:34px;line-height:1.12;font-weight:800;letter-spacing:-.5px}
@@ -89,8 +101,21 @@
 
 <div class="wrap">
   <header>
-    <div class="logo">Get<span>A</span>Serv</div>
-    <button class="lang-btn" id="langBtn" aria-label="Change language">Español</button>
+    <a class="brand" href="https://getaserv.com/" aria-label="GetAServ home">
+      <img class="brand-symbol" src="assets/brand/getaserv-symbol.webp" alt="">
+      <span class="brand-name">GetAServ</span>
+    </a>
+    <div class="nav-right">
+      <span class="langswitch"><button type="button" id="langEs">ES</button><span class="langsep">|</span><button type="button" id="langEn" class="langon">EN</button></span>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111418" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="mainnav" id="mainnav">
+      <a href="categories.html" data-en="Categories" data-es="Categorías">Categories</a>
+      <a href="how.html" data-en="How it works" data-es="Cómo funciona">How it works</a>
+      <a class="hl" href="pros.html" data-en="For professionals" data-es="Para profesionales">For professionals</a>
+    </nav>
   </header>
 
   <!-- HERO: tools-first, for professionals -->
@@ -214,10 +239,12 @@
 
 <script>
   let es = false;
-  const btn = document.getElementById('langBtn');
+  const btnEs = document.getElementById('langEs');
+  const btnEn = document.getElementById('langEn');
   function apply(){
     document.documentElement.lang = es ? 'es' : 'en';
-    btn.textContent = es ? 'English' : 'Español';
+    btnEs.classList.toggle('langon', es);
+    btnEn.classList.toggle('langon', !es);
     document.querySelectorAll('[data-en]').forEach(el=>{
       el.innerHTML = es ? el.getAttribute('data-es') : el.getAttribute('data-en');
     });
@@ -229,7 +256,17 @@
     });
     document.title = es ? 'GetAServ — Tus clientes te agendan solos, sin mensajes' : 'GetAServ — Your clients book you, without the messages';
   }
-  btn.addEventListener('click', ()=>{ es = !es; apply(); });
+  btnEs.addEventListener('click', ()=>{ if(!es){ es = true; apply(); } });
+  btnEn.addEventListener('click', ()=>{ if(es){ es = false; apply(); } });
+  var burger = document.getElementById('burger');
+  var nav = document.getElementById('mainnav');
+  burger.addEventListener('click', function () {
+    var open = nav.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  nav.addEventListener('click', function (e) {
+    if (e.target.tagName === 'A') { nav.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); }
+  });
   if ((navigator.language || '').toLowerCase().startsWith('es')) { es = true; apply(); }
 </script>
 </body>
