@@ -1,0 +1,391 @@
+(() => {
+  'use strict';
+  /* Puerta exprés de registro profesional (web): vive en la portada
+     (sección «Do you offer a service?», con carrusel de categorías) y en
+     pros.html / pros.es.html. Reusa los mismos patrones, llave publicable y
+     sesión que assets/profile.js — la cuenta web de Supabase Auth es la
+     misma de la app. El registro guarda el perfil con rpc/mp_save_profile
+     (el mismo camino del backend que usa la app) en estado incompleto:
+     sin publicar, fuera del mapa y sin reservas hasta completarlo en la app
+     (foto, SMS, ubicación y primer servicio con precio).
+     Campos visibles: correo, nombre del negocio, ciudad y la categoría
+     (del carrusel en la portada o del selector en pros.html). Google/Apple
+     son la entrada rápida alternativa; con correo se envía un enlace de
+     acceso. En ambos casos los datos del formulario se guardan localmente
+     y el registro se completa al volver con la sesión iniciada. */
+  const origin = 'https://ihtabhmsmmllgtqakiah.supabase.co';
+  const key = 'sb_publishable_a-qS0uJ1PdAGQFX2VOQhgw_deKgfmNT';
+  let es = location.pathname.endsWith('.es.html') || (document.documentElement.lang || 'en').toLowerCase().startsWith('es');
+  const copy = (en, spanish) => es ? spanish : en;
+  const el = id => document.getElementById(id);
+  /* Las 14 categorías de la portada, en el mismo orden y con los mismos
+     iconos SVG de la cuadrícula. Los valores siguen el patrón guardado en
+     producción (p. ej. "nails", "photographers"). */
+  const CATEGORIES = [
+    ['food', 'Food', 'Comida', '<path d="M2.5 20h19"/><path d="M4 17h16"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 10V8.5"/><circle cx="12" cy="7" r="1.1"/>'],
+    ['cleaning', 'Cleaning', 'Limpieza', '<path d="M11 4l1.7 4.6 4.8 1.4-4.8 1.4L11 16l-1.7-4.6L4.5 10l4.8-1.4z"/><path d="M18.5 3.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/><path d="M18 15.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/>'],
+    ['mechanics', 'Mechanics', 'Mecánicos', '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'],
+    ['auto_body', 'Auto Body', 'Hojalatería', '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>'],
+    ['lawn_care', 'Lawn Care', 'Jardinería', '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>'],
+    ['handyman', 'Handyman', 'Handyman', '<path d="m15 12-8.4 8.4a2.1 2.1 0 1 1-3-3L12 9"/><path d="m17.6 15.4 3.9-3.9"/><path d="M21.5 11.5 19.6 9.6A2 2 0 0 1 19 8.2V7l-2.3-2.3a6 6 0 0 0-4.2-1.8L9 2.9l.9.8A6.2 6.2 0 0 1 12 8.4V10l2 2h1.2a2 2 0 0 1 1.4.6l1.9 1.9"/>'],
+    ['home_repairs', 'Home Repairs', 'Reparaciones', '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>'],
+    ['pets', 'Pets', 'Mascotas', '<circle cx="5.5" cy="10" r="1.8"/><circle cx="9.5" cy="5.5" r="1.8"/><circle cx="14.5" cy="5.5" r="1.8"/><circle cx="18.5" cy="10" r="1.8"/><path d="M12 11.5c2.8 0 5.5 2.4 5.5 5 0 1.7-1.3 2.7-3 2.4-1-.2-2-.2-3 0-1.7.3-3-.7-3-2.4 0-2.6 2.7-5 5.5-5z"/>'],
+    ['barbers', 'Barbers', 'Barberos', '<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>'],
+    ['hair_stylists', 'Hair Stylists', 'Estilistas', '<path d="M5 3v18"/><path d="M5 5h12"/><path d="M5 9h12"/><path d="M5 13h12"/><path d="M5 17h12"/>'],
+    ['nails', 'Nails', 'Nails', '<rect x="10" y="3" width="4" height="6" rx="1"/><path d="M12 9v3"/><path d="M8.5 12h7l1 8A1.5 1.5 0 0 1 15 21.5H9A1.5 1.5 0 0 1 7.5 20l1-8z"/>'],
+    ['lash_brow', 'Lash & Brow', 'Pestañas y cejas', '<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M5 5.5 3.5 3.5"/><path d="M12 4.5V2.5"/><path d="m19 5.5 1.5-2"/>'],
+    ['makeup', 'Makeup', 'Maquillaje', '<path d="M10 2.5c1.8 1.5 2.5 3 2.5 5.5v3h-5V8c0-2.5.7-4 2.5-5.5z"/><path d="M6.5 11h11v10h-11z"/><path d="M6.5 14h11"/>'],
+    ['photographers', 'Photographers', 'Fotógrafos', '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>']
+  ];
+  async function read(path, body, token) {
+    const headers = { apikey: key, 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const response = await fetch(origin + '/rest/v1/' + path, { method: body ? 'POST' : 'GET', headers, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(15000) });
+    const text = await response.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { /* cuerpo de error no JSON */ }
+    if (!response.ok) {
+      const err = new Error((data && (data.message || data.msg || data.hint)) || 'Request failed');
+      err.code = data && data.code; err.status = response.status;
+      throw err;
+    }
+    return data;
+  }
+  async function authApi(path, options = {}) {
+    const headers = { apikey: key, 'Content-Type': 'application/json' };
+    if (options.token) headers.Authorization = 'Bearer ' + options.token;
+    const response = await fetch(origin + '/auth/v1/' + path, { method: options.method || 'GET', headers, ...(options.body ? { body: JSON.stringify(options.body) } : {}), signal: AbortSignal.timeout(15000) });
+    const text = await response.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { /* cuerpo de error no JSON */ }
+    if (!response.ok) {
+      const err = new Error((data && (data.msg || data.error_description || data.error)) || 'Request failed');
+      err.code = data && (data.error_code || data.code); err.status = response.status;
+      throw err;
+    }
+    return data;
+  }
+  function h(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'text') node.textContent = v;
+      else if (k === 'class') node.className = v;
+      else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+      else if (v === true) node.setAttribute(k, '');
+      else if (v !== false && v != null) node.setAttribute(k, String(v));
+    }
+    for (const child of children.flat(9)) {
+      if (child == null || child === false) continue;
+      node.append(child.nodeType ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+  function svgIcon(inner, size) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    if (size) { svg.setAttribute('width', String(size)); svg.setAttribute('height', String(size)); }
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = inner;
+    return svg;
+  }
+
+  /* ===== Sesión web (misma clave de almacenamiento que profile.js) ===== */
+  const SKEY = 'getaserv.session.v1';
+  let session = null;
+  try { const raw = localStorage.getItem(SKEY); if (raw) session = JSON.parse(raw); } catch (e) { session = null; }
+  function saveSession(s) {
+    session = s;
+    try { if (s) localStorage.setItem(SKEY, JSON.stringify(s)); else localStorage.removeItem(SKEY); } catch (e) { /* almacenamiento no disponible */ }
+  }
+  function setSessionFrom(data) {
+    saveSession({ access_token: data.access_token, refresh_token: data.refresh_token, expires_at: Date.now() + ((data.expires_in || 3600) * 1000), user: { id: data.user && data.user.id, email: data.user && data.user.email } });
+  }
+  async function ensureSession() {
+    if (!session) return null;
+    if (session.expires_at && Date.now() < session.expires_at - 30000) return session;
+    try {
+      const data = await authApi('token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: session.refresh_token } });
+      setSessionFrom(data);
+      return session;
+    } catch (e) { saveSession(null); return null; }
+  }
+  async function captureAuthRedirect() {
+    if (!location.hash || location.hash.indexOf('access_token=') === -1) return;
+    const params = new URLSearchParams(location.hash.slice(1));
+    const at = params.get('access_token');
+    if (!at) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    try {
+      const user = await authApi('user', { token: at });
+      saveSession({ access_token: at, refresh_token: params.get('refresh_token'), expires_at: Date.now() + (Number(params.get('expires_in') || 3600) * 1000), user: { id: user.id, email: user.email } });
+    } catch (e) { /* sesión no válida: seguir como visitante */ }
+  }
+  function signInWith(provider) {
+    savePending();
+    const redirect = location.origin + location.pathname;
+    location.href = origin + '/auth/v1/authorize?provider=' + provider + '&redirect_to=' + encodeURIComponent(redirect);
+  }
+  async function signOut() {
+    const s = session;
+    saveSession(null);
+    clearPending();
+    phase = 'form';
+    renderAll();
+    if (s && s.access_token) { try { await authApi('logout', { method: 'POST', token: s.access_token }); } catch (e) { /* la sesión local ya se cerró */ } }
+  }
+
+  /* ===== Datos del formulario (sobreviven al viaje de acceso) ===== */
+  const PKEY = 'getaserv.pendingReg.v1';
+  let form = { email: '', name: '', category: '', city: '', accepted: false };
+  function savePending() {
+    try { localStorage.setItem(PKEY, JSON.stringify(form)); } catch (e) { /* sin almacenamiento */ }
+  }
+  function loadPending() {
+    try {
+      const raw = localStorage.getItem(PKEY);
+      if (!raw) return false;
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') { form = { ...form, ...p }; return true; }
+    } catch (e) { /* datos no válidos */ }
+    return false;
+  }
+  function clearPending() {
+    try { localStorage.removeItem(PKEY); } catch (e) { /* sin almacenamiento */ }
+  }
+
+  /* ===== Estado de la puerta ===== */
+  let phase = 'loading'; // loading | form | sent | done | appstep | already
+  let busy = false, error = '';
+  let checkedBarber = false;
+
+  function badgesBlock() {
+    const lang = es ? 'es' : 'en';
+    return h('div', { class: 'jbadges' },
+      h('a', { href: 'https://apps.apple.com/app/id6826927319', 'aria-label': 'Download on the App Store' },
+        h('img', { src: '/assets/badges/app-store-' + lang + '.png', alt: 'Download on the App Store' })),
+      h('a', { href: 'https://play.google.com/store/apps/details?id=com.bastidasystems.barberlink', 'aria-label': 'Get it on Google Play' },
+        h('img', { src: '/assets/badges/google-play-' + lang + '.png', alt: 'Get it on Google Play' })));
+  }
+  function exploreLink() {
+    return h('a', { class: 'jbtn ghost', href: es ? 'categories.es.html' : 'categories.html' }, copy('Explore professionals', 'Explorar profesionales'));
+  }
+  function googleIcon() {
+    return svgIcon('<path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.2-2.1 3.7-5.1 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5.1L1.3 17.2C3.3 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3L1.3 6.8C.5 8.4 0 10.1 0 12s.5 3.6 1.3 5.2l3.9-2.9z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.8 1.3 6.8l3.9 2.9c.9-2.9 3.6-5 6.8-5z"/>', 19);
+  }
+  function appleIcon() {
+    const svg = svgIcon('<path d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.5.96 1.39 2.1 2.95 3.6 2.89 1.45-.06 2-.93 3.74-.93s2.24.93 3.77.9c1.56-.02 2.55-1.41 3.5-2.8 1.1-1.61 1.56-3.17 1.58-3.25-.03-.01-3.04-1.17-3.07-4.61zM14.16 4.06c.8-.97 1.34-2.31 1.19-3.65-1.15.05-2.55.77-3.38 1.74-.74.86-1.39 2.23-1.22 3.55 1.29.1 2.6-.65 3.41-1.64z"/>', 18);
+    svg.setAttribute('fill', 'currentColor');
+    return svg;
+  }
+
+  /* ===== Carrusel de categorías (solo portada) ===== */
+  let suppressClick = false;
+  function renderCats() {
+    const wrap = el('join-cats');
+    if (!wrap) return;
+    wrap.replaceChildren(...CATEGORIES.map(c =>
+      h('button', {
+        type: 'button',
+        class: 'jcat' + (form.category === c[0] ? ' sel' : ''),
+        'aria-pressed': String(form.category === c[0]),
+        onclick: () => { if (suppressClick) return; form.category = c[0]; error = ''; renderAll(); }
+      }, svgIcon(c[3]), h('span', null, es ? c[2] : c[1]))));
+  }
+  function initCatsDrag() {
+    const wrap = el('join-cats');
+    if (!wrap || wrap.dataset.drag) return;
+    wrap.dataset.drag = '1';
+    let down = false, moved = false, startX = 0, startScroll = 0;
+    wrap.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse') return;
+      down = true; moved = false; startX = e.clientX; startScroll = wrap.scrollLeft;
+    });
+    wrap.addEventListener('pointermove', e => {
+      if (!down || e.pointerType !== 'mouse') return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) moved = true;
+      if (moved) wrap.scrollLeft = startScroll - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (down && moved) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 80); }
+      down = false;
+    });
+  }
+
+  function renderBody() {
+    const body = el('join-body');
+    if (!body) return;
+    if (phase === 'loading') {
+      body.replaceChildren(h('p', { class: 'jmuted' }, copy('Loading…', 'Cargando…')));
+      return;
+    }
+    if (phase === 'sent') {
+      body.replaceChildren(
+        h('p', { class: 'jok', style: 'margin-top:0' }, copy('Check your email.', 'Revisa tu correo.')),
+        h('p', { class: 'jmuted' }, copy('We sent a sign-in link to ', 'Te enviamos un enlace de acceso a ') + form.email + copy('. Open it on this device and your registration finishes here.', '. Ábrelo en este dispositivo y tu registro se completa aquí.')),
+        h('p', { class: 'jdivider' }, copy('or faster', 'o más rápido')),
+        h('button', { type: 'button', class: 'jbtn provider', onclick: () => signInWith('google') }, googleIcon(), h('span', null, copy('Continue with Google', 'Continuar con Google'))),
+        h('button', { type: 'button', class: 'jbtn provider dark', onclick: () => signInWith('apple') }, appleIcon(), h('span', null, copy('Continue with Apple', 'Continuar con Apple')))
+      );
+      return;
+    }
+    if (phase === 'done' || phase === 'appstep' || phase === 'already') {
+      const parts = [];
+      if (phase === 'done') {
+        parts.push(h('p', { class: 'jok', style: 'margin-top:0' }, copy('Your professional account is created.', 'Tu cuenta de profesional está creada.')));
+        parts.push(h('p', { class: 'jmuted' }, copy('To appear on the map, finish in the app: photo, phone verification, location and your first service with a price. Until then your profile stays hidden.', 'Para aparecer en el mapa, termina en la app: foto, verificación de teléfono, ubicación y tu primer servicio con precio. Mientras tanto tu perfil queda oculto.')));
+      } else if (phase === 'appstep') {
+        parts.push(h('p', { class: 'jok', style: 'margin-top:0' }, copy('Your account is created.', 'Tu cuenta está creada.')));
+        parts.push(h('p', { class: 'jmuted' }, copy('One step left, in the app: accept your professional responsibility and finish your profile — photo, phone verification, location and your first service with a price.', 'Falta un paso, en la app: acepta tu responsabilidad profesional y termina tu perfil — foto, verificación de teléfono, ubicación y tu primer servicio con precio.')));
+      } else {
+        parts.push(h('p', { class: 'jok', style: 'margin-top:0' }, copy('You already have a professional account.', 'Ya tienes una cuenta de profesional.')));
+        parts.push(h('p', { class: 'jmuted' }, copy('Open the app to manage your profile, bookings and schedule.', 'Abre la app para administrar tu perfil, reservas y horario.')));
+      }
+      parts.push(badgesBlock());
+      parts.push(exploreLink());
+      parts.push(h('button', { type: 'button', class: 'jlink', onclick: signOut }, copy('Sign out', 'Cerrar sesión')));
+      body.replaceChildren(...parts);
+      return;
+    }
+    /* phase === 'form' */
+    const hasCarousel = !!el('join-cats');
+    const emailInput = h('input', { id: 'j-email', type: 'email', autocomplete: 'email', value: form.email, placeholder: 'you@email.com' });
+    const nameInput = h('input', { id: 'j-name', type: 'text', autocomplete: 'organization', value: form.name, placeholder: copy('Business name', 'Nombre del negocio') });
+    const cityInput = h('input', { id: 'j-city', type: 'text', autocomplete: 'address-level2', value: form.city, placeholder: copy('City', 'Ciudad') });
+    emailInput.addEventListener('input', () => { form.email = emailInput.value; });
+    nameInput.addEventListener('input', () => { form.name = nameInput.value; });
+    cityInput.addEventListener('input', () => { form.city = cityInput.value; });
+    const parts = [];
+    if (session && session.user && session.user.email) {
+      parts.push(h('p', { class: 'jmini', style: 'margin-top:0' }, copy('Signed in as ', 'Sesión iniciada como ') + session.user.email));
+      if (!form.email) form.email = session.user.email;
+    }
+    parts.push(h('div', { class: 'jfield' }, h('label', { for: 'j-email' }, copy('Email', 'Correo')), emailInput));
+    parts.push(h('div', { class: 'jfield' }, h('label', { for: 'j-name' }, copy('Professional or business name', 'Nombre del profesional o negocio')), nameInput));
+    if (!hasCarousel) {
+      const select = h('select', { id: 'j-category' },
+        h('option', { value: '' }, copy('Choose your category', 'Elige tu categoría')),
+        CATEGORIES.map(c => h('option', { value: c[0], ...(form.category === c[0] ? { selected: true } : {}) }, es ? c[2] : c[1])));
+      select.addEventListener('change', () => { form.category = select.value; });
+      parts.push(h('div', { class: 'jfield' }, h('label', { for: 'j-category' }, copy('Category', 'Categoría')), select));
+    }
+    parts.push(h('div', { class: 'jfield' }, h('label', { for: 'j-city' }, copy('City', 'Ciudad')), cityInput));
+    const acceptBox = h('input', { id: 'j-accept', type: 'checkbox', ...(form.accepted ? { checked: true } : {}) });
+    acceptBox.addEventListener('change', () => { form.accepted = acceptBox.checked; });
+    parts.push(h('label', { class: 'jcheck' }, acceptBox, h('span', null, copy('I accept my professional responsibility for the services I offer.', 'Acepto mi responsabilidad profesional por los servicios que ofrezco.'))));
+    if (error) parts.push(h('p', { class: 'jerror', role: 'alert' }, error));
+    parts.push(h('button', { type: 'button', class: 'jbtn primary', disabled: busy, onclick: submit }, busy ? copy('Please wait…', 'Espera…') : copy('Create my professional account', 'Crear mi cuenta de profesional')));
+    if (!session) {
+      parts.push(h('p', { class: 'jdivider' }, copy('or faster', 'o más rápido')));
+      parts.push(h('button', { type: 'button', class: 'jbtn provider', onclick: () => { if (validate(false)) signInWith('google'); } }, googleIcon(), h('span', null, copy('Continue with Google', 'Continuar con Google'))));
+      parts.push(h('button', { type: 'button', class: 'jbtn provider dark', onclick: () => { if (validate(false)) signInWith('apple'); } }, appleIcon(), h('span', null, copy('Continue with Apple', 'Continuar con Apple'))));
+    } else {
+      parts.push(h('button', { type: 'button', class: 'jlink', onclick: signOut }, copy('Sign out', 'Cerrar sesión')));
+    }
+    body.replaceChildren(...parts);
+  }
+  function renderAll() { renderCats(); renderBody(); }
+
+  const validEmail = e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(e || '').trim());
+  function validate(needEmail) {
+    error = '';
+    if (needEmail && !validEmail(form.email)) { error = copy('Enter a valid email.', 'Escribe un correo válido.'); renderAll(); return false; }
+    if (form.name.trim().length < 2) { error = copy('Write your professional or business name.', 'Escribe el nombre del profesional o negocio.'); renderAll(); return false; }
+    if (!form.category) { error = el('join-cats') ? copy('Choose your category above.', 'Elige tu categoría arriba.') : copy('Choose your category.', 'Elige tu categoría.'); renderAll(); return false; }
+    if (form.city.trim().length < 2) { error = copy('Write your city.', 'Escribe tu ciudad.'); renderAll(); return false; }
+    if (!form.accepted) { error = copy('Accept your professional responsibility to continue.', 'Acepta tu responsabilidad profesional para continuar.'); renderAll(); return false; }
+    return true;
+  }
+
+  async function checkExisting() {
+    if (checkedBarber || !session || !session.user || !session.user.id) return false;
+    checkedBarber = true;
+    try {
+      const rows = await read('mp_barbers?owner_id=eq.' + encodeURIComponent(session.user.id) + '&select=id,name,published', null, session.access_token);
+      if (Array.isArray(rows) && rows.length) { phase = 'already'; return true; }
+    } catch (e) { /* sin lectura propia: el formulario sigue disponible */ }
+    return false;
+  }
+
+  async function saveProfile() {
+    const s = await ensureSession();
+    if (!s) { phase = 'form'; renderAll(); return; }
+    busy = true; renderAll();
+    try {
+      await read('rpc/mp_save_profile', {
+        p_data: {
+          name: form.name.trim(),
+          profession_category: form.category,
+          onboarding_city: form.city.trim(),
+          city: form.city.trim(),
+          email: form.email.trim().toLowerCase(),
+          accepts_responsibility: true,
+          responsibility_accepted: true,
+          accept_responsibility: true,
+          professional_responsibility: true,
+          accepts_professional_responsibility: true,
+          terms_accepted: true
+        }
+      }, s.access_token);
+      clearPending();
+      phase = 'done';
+    } catch (e) {
+      const msg = String((e && e.message) || '');
+      if (/responsabilidad|responsibility/i.test(msg)) {
+        /* La cuenta ya existe; el backend pide la aceptación de la
+           responsabilidad profesional, que hoy se completa en la app. */
+        clearPending();
+        phase = 'appstep';
+      } else {
+        error = copy('Your registration could not be completed. Please try again.', 'No se pudo completar tu registro. Inténtalo de nuevo.');
+        phase = 'form';
+      }
+    }
+    busy = false;
+    renderAll();
+  }
+
+  async function submit() {
+    if (!validate(true)) return;
+    const s = await ensureSession();
+    if (s) { await saveProfile(); return; }
+    /* Sin sesión: el correo manda — enlace de acceso de Supabase Auth y los
+       datos quedan guardados para completar el registro al volver. */
+    busy = true; error = ''; renderAll();
+    try {
+      savePending();
+      const redirect = location.origin + location.pathname;
+      await authApi('otp?redirect_to=' + encodeURIComponent(redirect), { method: 'POST', body: { email: form.email.trim().toLowerCase(), should_create_user: true } });
+      phase = 'sent';
+    } catch (e) {
+      error = copy('The sign-in link could not be sent. Try Google, or try again.', 'No se pudo enviar el enlace de acceso. Prueba con Google o inténtalo de nuevo.');
+    }
+    busy = false;
+    renderAll();
+  }
+
+  function formComplete() {
+    return validEmail(form.email) && form.name.trim().length >= 2 && !!form.category && form.city.trim().length >= 2 && form.accepted;
+  }
+
+  /* La portada cambia de idioma sin recargar: la puerta sigue el cambio. */
+  const btnEs = el('langEs'), btnEn = el('langEn');
+  if (btnEs) btnEs.addEventListener('click', () => { if (!es) { es = true; renderAll(); } });
+  if (btnEn) btnEn.addEventListener('click', () => { if (es) { es = false; renderAll(); } });
+
+  (async () => {
+    renderAll();
+    initCatsDrag();
+    await captureAuthRedirect();
+    const hadPending = loadPending();
+    const s = await ensureSession();
+    if (!s) { phase = 'form'; renderAll(); return; }
+    if (s.user && s.user.email && !form.email) form.email = s.user.email;
+    const already = await checkExisting();
+    if (!already) {
+      if (hadPending && formComplete()) { await saveProfile(); return; }
+      phase = 'form';
+    }
+    renderAll();
+  })();
+})();

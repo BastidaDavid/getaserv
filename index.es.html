@@ -80,6 +80,32 @@
   .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
   .chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:700}
   .chip svg{width:17px;height:17px;stroke:var(--orange);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .procta{margin-top:22px}
+  /* Professional signup door */
+  .jcats{display:flex;gap:10px;overflow-x:auto;padding:14px 2px 12px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;cursor:grab}
+  .jcats::-webkit-scrollbar{display:none}
+  .jcat{flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:7px;width:94px;padding:13px 4px 11px;border-radius:16px;border:1.5px solid var(--line);background:var(--soft);cursor:pointer;font:inherit;color:var(--ink)}
+  .jcat svg{width:27px;height:27px;stroke:var(--orange);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .jcat span{font-size:12.5px;font-weight:700;text-align:center;line-height:1.15}
+  .jcat.sel{border-color:var(--orange);background:#FFE8D1;box-shadow:0 0 0 1.5px var(--orange) inset}
+  .join{border:1px solid var(--line);border-radius:20px;padding:26px;max-width:560px;margin:14px auto 0}
+  .jmuted{color:var(--muted)}
+  .jmini{color:var(--muted);font-size:13.5px}
+  .jok{font-weight:700}
+  .jerror{color:#b00020;font-size:14.5px}
+  .jfield{margin-bottom:14px}
+  .jfield label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+  .jfield input,.jfield select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  .jcheck{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;margin:16px 0;cursor:pointer}
+  .jcheck input{width:19px;height:19px;margin-top:2px;flex:none;accent-color:var(--orange)}
+  .jbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-weight:700;font-size:16px;padding:13px 20px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;margin-top:10px;text-decoration:none;box-sizing:border-box}
+  .jbtn.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+  .jbtn.primary:disabled{opacity:.6;cursor:default}
+  .jbtn.dark{background:#111418;border-color:#111418;color:#fff}
+  .jbadges{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
+  .jbadges a img{height:54px;display:block}
+  .jlink{display:block;margin:16px auto 0;background:none;border:0;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;text-decoration:underline}
+  .jdivider{text-align:center;color:var(--muted);font-size:13.5px;margin:16px 0 4px}
   /* Footer */
   footer{padding:34px 0 38px;text-align:center;color:var(--muted);font-size:13px}
   footer .flinks{margin-bottom:10px}
@@ -124,6 +150,9 @@
   <div class="hero">
     <img class="hero-logo" src="assets/brand/getaserv-logo.webp" alt="GetAServ">
     <h1 data-en='Book a local pro <span class="hl">in seconds.</span>' data-es='Reserva un profesional <span class="hl">en segundos.</span>'>Book a local pro <span class="hl">in seconds.</span></h1>
+    <div class="hero-btns">
+      <a class="btn btn-primary" href="categories.html" data-en="Find a professional" data-es="Buscar profesional">Buscar profesional</a>
+    </div>
     <!-- DOWNLOAD BADGES -->
     <div class="badges" id="download">
       <a href="https://apps.apple.com/app/id6826927319" aria-label="Download on the App Store"><img class="badge-img" src="https://getaserv.com/assets/badges/app-store-en.png" alt="Download on the App Store"></a>
@@ -139,6 +168,7 @@
         <span class="chip"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span data-en="Automatic reminders" data-es="Recordatorios">Automatic reminders</span></span>
         <span class="chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M15 8.6c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3.1 6 2 6 4.7 0 1.3-1.3 2.2-3 2.2-1.3 0-2.4-.6-3-1.5"/></svg><span data-en="Join the digital directory" data-es="Únete al directorio digital">Join the digital directory</span></span>
       </div>
+      <a class="btn btn-primary procta" href="#register" data-en="Join as a professional" data-es="Regístrate como profesional">Regístrate como profesional</a>
     </div>
     <div class="hero-video">
       <video autoplay muted loop playsinline preload="metadata" poster="https://getaserv.com/assets/video/poster-en2.jpg">
@@ -187,6 +217,13 @@
     </div>
   </section>
 
+  <!-- PROFESSIONAL SIGNUP -->
+  <section id="register">
+    <h2 data-en="Do you offer a service?" data-es="¿Ofreces algún servicio?">¿Ofreces algún servicio?</h2>
+    <div class="jcats" id="join-cats"></div>
+    <div class="join"><div id="join-body"><p class="jmuted">Cargando…</p></div></div>
+  </section>
+
   <footer>
     <div class="flinks">
       <a href="legal/privacy.en.html" data-en="Privacy Policy" data-es="Política de privacidad">Privacy Policy</a>
@@ -228,5 +265,6 @@
   });
   apply();
 </script>
+<script src="assets/join.js"></script>
 </body>
 </html>
