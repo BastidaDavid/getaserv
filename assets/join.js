@@ -32,6 +32,21 @@
      en aplicarlo; si el botón directo fallara al cargar el script de
      Google, initGoogleButton cae solo al botón anterior. */
   const GIS_ENABLED = true;
+
+  /* ===== Apple directo en la página (Apple JS) =====
+     Igual que Google: el botón de Apple vive en getaserv.com con
+     Apple JS (usePopup) y el id_token se canjea en Supabase
+     (grant_type=id_token), SIN redirigir por el dominio largo de
+     Supabase — decisión de David 2026-12-28: ese dominio no debe
+     salir nunca en pantalla.
+     Requiere: Services ID com.bastidasystems.getaserv.web con el
+     dominio getaserv.com y Return URL https://getaserv.com/
+     registrados en Apple Developer, y el proveedor Apple de Supabase
+     con ese Client ID + su secreto (lo configura Codex).
+     APPLE_DIRECT_ENABLED queda en false hasta que Codex confirme
+     esa configuración; mientras tanto el botón usa el flujo anterior. */
+  const APPLE_SERVICES_ID = 'com.bastidasystems.getaserv.web';
+  const APPLE_DIRECT_ENABLED = false;
   let es = location.pathname.endsWith('.es.html') || (document.documentElement.lang || 'en').toLowerCase().startsWith('es');
   const copy = (en, spanish) => es ? spanish : en;
   const el = id => document.getElementById(id);
@@ -239,6 +254,63 @@
     renderAll();
   }
 
+  /* ===== Apple directo (Apple JS, ventana emergente) ===== */
+  let appleJsPromise = null;
+  function loadAppleJs() {
+    if (window.AppleID && AppleID.auth) return Promise.resolve(true);
+    if (!appleJsPromise) {
+      appleJsPromise = new Promise(resolve => {
+        const sc = document.createElement('script');
+        sc.src = 'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js';
+        sc.async = true; sc.defer = true;
+        sc.onload = () => resolve(!!(window.AppleID && AppleID.auth));
+        sc.onerror = () => resolve(false);
+        document.head.append(sc);
+        setTimeout(() => resolve(!!(window.AppleID && AppleID.auth)), 5000);
+      });
+    }
+    return appleJsPromise;
+  }
+
+  function appleRedirectButton() {
+    return h('button', { type: 'button', class: 'jbtn provider dark', onclick: () => signInWith('apple') }, appleIcon(), h('span', null, copy('Continue with Apple', 'Continuar con Apple')));
+  }
+
+  function initAppleButton(wrap) {
+    if (!APPLE_DIRECT_ENABLED) { wrap.replaceChildren(appleRedirectButton()); return; }
+    wrap.replaceChildren(h('button', { type: 'button', class: 'jbtn provider dark', onclick: () => appleDirectSignIn() }, appleIcon(), h('span', null, copy('Continue with Apple', 'Continuar con Apple'))));
+  }
+
+  async function appleDirectSignIn() {
+    if (busy) return;
+    const ok = await loadAppleJs();
+    if (!ok) { signInWith('apple'); return; }
+    let data = null;
+    try {
+      AppleID.auth.init({ clientId: APPLE_SERVICES_ID, scope: 'name email', redirectURI: 'https://getaserv.com/', usePopup: true });
+      data = await AppleID.auth.signIn();
+    } catch (e) { return; /* ventana cerrada por el usuario o error de Apple */ }
+    const idToken = data && data.authorization && data.authorization.id_token;
+    if (!idToken) return;
+    busy = true;
+    try {
+      const sdata = await authApi('token?grant_type=id_token', { method: 'POST', body: { provider: 'apple', id_token: idToken } });
+      setSessionFrom(sdata);
+      await hydrateUserName();
+      if (data.user && data.user.name && !form.name) {
+        form.name = [data.user.name.firstName, data.user.name.lastName].filter(Boolean).join(' ');
+      }
+      if (session && session.user && session.user.name && !form.name) form.name = session.user.name;
+      const already = await checkExisting();
+      if (!already) phase = 'form';
+    } catch (e) {
+      error = copy('Apple sign-in could not be completed. Please try again.', 'No se pudo completar el ingreso con Apple. Inténtalo de nuevo.');
+      phase = 'signin';
+    }
+    busy = false;
+    renderAll();
+  }
+
   /* ===== Carrusel de categorías (solo portada; visible solo ya con sesión) ===== */
   let suppressClick = false;
   function renderCats() {
@@ -288,9 +360,11 @@
       const gwrap = h('div', null);
       gwrap.style.cssText = 'display:flex;justify-content:center;margin-top:10px;min-height:44px';
       parts.push(gwrap);
-      parts.push(h('button', { type: 'button', class: 'jbtn provider dark', onclick: () => signInWith('apple') }, appleIcon(), h('span', null, copy('Continue with Apple', 'Continuar con Apple'))));
+      const awrap = h('div', null);
+      parts.push(awrap);
       body.replaceChildren(...parts);
       initGoogleButton(gwrap);
+      initAppleButton(awrap);
       return;
     }
     if (phase === 'done' || phase === 'appstep' || phase === 'already') {
