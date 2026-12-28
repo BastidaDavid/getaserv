@@ -25,13 +25,13 @@
      para que la pantalla de Google muestre «GetAServ» en vez del
      dominio largo de Supabase. Apple sigue por el flujo de Supabase. */
   const GOOGLE_CLIENT_ID = '473494368380-q9i5php02tiq4pc24v7mlf6h5kqfno87.apps.googleusercontent.com';
-  /* Botón directo APAGADO por ahora (2026-12-28): Google rechaza el
-     botón directo con «no registered origin» hasta que se agregue
-     https://getaserv.com en «Authorized JavaScript origins» del
-     cliente en Google Cloud Console. Mientras tanto se usa el botón
-     anterior (redirección vía Supabase), que sí funciona. Al agregar el
-     origen, poner GIS_ENABLED en true y republicar. */
-  const GIS_ENABLED = false;
+  /* Botón directo ACTIVO (2026-12-28): el origen https://getaserv.com
+     ya quedó guardado en «Authorized JavaScript origins» del cliente
+     en Google Cloud Console (verificado por Codex en la cuenta
+     bastidasystems@gmail.com). Google puede tardar de minutos a horas
+     en aplicarlo; si el botón directo fallara al cargar el script de
+     Google, initGoogleButton cae solo al botón anterior. */
+  const GIS_ENABLED = true;
   let es = location.pathname.endsWith('.es.html') || (document.documentElement.lang || 'en').toLowerCase().startsWith('es');
   const copy = (en, spanish) => es ? spanish : en;
   const el = id => document.getElementById(id);
