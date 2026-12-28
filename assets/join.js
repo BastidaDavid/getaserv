@@ -43,11 +43,12 @@
      dominio getaserv.com y Return URL https://getaserv.com/
      registrados en Apple Developer, y el proveedor Apple de Supabase
      con ese Client ID + su secreto (lo configura Codex).
-     APPLE_DIRECT_ENABLED ACTIVO (2026-12-28): el Services ID quedó
-     guardado en Apple con getaserv.com y David pegó el secreto en
-     Supabase (vence el 2027-06-29). */
+     ACTIVO (2026-12-28): el Services ID quedó guardado en Apple con
+     getaserv.com y David pegó el secreto en Supabase (vence el
+     2027-06-29). SIN retorno alternativo a Supabase: si Apple JS no
+     carga, se muestra un error y se puede reintentar — el flujo de
+     redirección por Supabase quedó eliminado por decisión de David. */
   const APPLE_SERVICES_ID = 'com.bastidasystems.getaserv.web';
-  const APPLE_DIRECT_ENABLED = true;
   let es = location.pathname.endsWith('.es.html') || (document.documentElement.lang || 'en').toLowerCase().startsWith('es');
   const copy = (en, spanish) => es ? spanish : en;
   const el = id => document.getElementById(id);
@@ -273,19 +274,19 @@
     return appleJsPromise;
   }
 
-  function appleRedirectButton() {
-    return h('button', { type: 'button', class: 'jbtn provider dark', onclick: () => signInWith('apple') }, appleIcon(), h('span', null, copy('Continue with Apple', 'Continuar con Apple')));
-  }
-
   function initAppleButton(wrap) {
-    if (!APPLE_DIRECT_ENABLED) { wrap.replaceChildren(appleRedirectButton()); return; }
     wrap.replaceChildren(h('button', { type: 'button', class: 'jbtn provider dark', onclick: () => appleDirectSignIn() }, appleIcon(), h('span', null, copy('Continue with Apple', 'Continuar con Apple'))));
   }
 
   async function appleDirectSignIn() {
     if (busy) return;
     const ok = await loadAppleJs();
-    if (!ok) { signInWith('apple'); return; }
+    if (!ok) {
+      error = copy('Apple sign-in could not load. Check your connection and try again.', 'No se pudo cargar el ingreso con Apple. Revisa tu conexión e inténtalo de nuevo.');
+      phase = 'signin';
+      renderAll();
+      return;
+    }
     let data = null;
     try {
       AppleID.auth.init({ clientId: APPLE_SERVICES_ID, scope: 'name email', redirectURI: 'https://getaserv.com/', usePopup: true });
