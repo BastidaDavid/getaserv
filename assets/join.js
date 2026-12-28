@@ -289,7 +289,7 @@
     }
     let data = null;
     try {
-      AppleID.auth.init({ clientId: APPLE_SERVICES_ID, scope: 'name email', redirectURI: 'https://getaserv.com/', usePopup: true });
+      AppleID.auth.init({ clientId: APPLE_SERVICES_ID, scope: 'name email', redirectURI: 'https://getaserv.com', usePopup: true });
       data = await AppleID.auth.signIn();
     } catch (e) { return; /* ventana cerrada por el usuario o error de Apple */ }
     const idToken = data && data.authorization && data.authorization.id_token;
