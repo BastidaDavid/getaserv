@@ -50,9 +50,8 @@
      redirección por Supabase quedó eliminado por decisión de David. */
   const APPLE_SERVICES_ID = 'com.bastidasystems.getaserv.web';
 
-  /* Apple puede quedar en blanco dentro de TikTok. Mostrar una salida
-     al navegador externo antes de iniciar Apple; conservar el regreso
-     anterior para quienes ya tenían un ingreso en curso. */
+  /* Solo dentro de TikTok, dirigir el alta a la app en su tienda.
+     Los navegadores externos conservan sus botones de ingreso. */
   const inTikTok = /tiktok|musical_ly|musically|bytedancewebview|aweme|trill/i.test(navigator.userAgent || '');
   let es = location.pathname.endsWith('.es.html') || (document.documentElement.lang || 'en').toLowerCase().startsWith('es');
   const copy = (en, spanish) => es ? spanish : en;
@@ -255,11 +254,8 @@
     return gisPromise;
   }
   async function initGoogleButton(wrap) {
-    /* En TikTok la ventana de Google queda bloqueada por la propia
-       app (muestra su pantalla «abre este enlace en el navegador»):
-       ahí se usa el botón de navegación completa vía Supabase, cuyo
-       regreso ya procesa captureAuthRedirect(). */
-    if (inTikTok) { wrap.replaceChildren(googleFallbackButton()); return; }
+    /* Solo TikTok dirige a la tienda; fuera de TikTok se conserva GIS. */
+    if (inTikTok) { wrap.replaceChildren(tikTokStoreLinks()); return; }
     if (!GIS_ENABLED) { wrap.replaceChildren(googleFallbackButton()); return; }
     const ok = await loadGis();
     if (!document.body.contains(wrap)) return; /* la vista ya cambió */
@@ -306,58 +302,31 @@
     return appleJsPromise;
   }
 
-  function tikTokAppleNotice() {
-    const onIPhone = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-    const browser = onIPhone ? 'Safari' : copy('your browser', 'tu navegador');
-    const link = new URL(location.pathname, 'https://getaserv.com').href;
-    const status = h('p', { role: 'status', 'aria-live': 'polite', style: 'font-size:14px;margin:8px 0 0' });
-    const field = h('input', {
-      type: 'text', readonly: true, value: link, hidden: true,
-      'aria-label': copy('Link to open in your browser', 'Enlace para abrir en tu navegador'),
-      style: 'width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;margin-top:10px;border:1px solid #888;border-radius:8px;color:#222;background:#fff'
-    });
-    const button = h('button', {
-      type: 'button', class: 'jbtn', style: 'background:#fff;color:#222;border-color:#bd681f',
-      onclick: async () => {
-        button.disabled = true;
-        try {
-          if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('manual-copy');
-          await navigator.clipboard.writeText(link);
-          status.textContent = copy('Link copied. Paste it into ', 'Enlace copiado. Pégalo en ') + browser + '.';
-        } catch (e) {
-          field.hidden = false;
-          field.focus(); field.select();
-          status.textContent = copy('Press and hold the link to copy it, then open it in ', 'Mantén pulsado el enlace para copiarlo y ábrelo en ') + browser + '.';
-        } finally { button.disabled = false; }
-      }
-    }, copy('Copy link', 'Copiar enlace'));
-    return h('section', {
-      id: 'join-tiktok-notice', tabindex: '-1', 'aria-labelledby': 'join-tiktok-title',
-      style: 'background:#fff4e8;color:#242424;border:1px solid #e5a161;border-radius:16px;padding:16px;margin:12px 0;text-align:left'
-    },
-    h('p', { id: 'join-tiktok-title', style: 'font-weight:700;margin:0 0 8px' }, copy('To continue with Apple, open this page in ', 'Para continuar con Apple, abre esta página en ') + browser + '.'),
-    h('p', { style: 'font-size:14px;line-height:1.5;margin:0' }, copy('In TikTok, tap the ⋯ menu and look for “Open in browser”. If it is not available, copy the link below.', 'En TikTok, toca el menú ⋯ y busca “Abrir en navegador”. Si no aparece, copia el enlace de abajo.')),
-    button, field, status);
-  }
-
-  function showTikTokAppleNotice() {
-    const notice = el('join-tiktok-notice');
-    if (notice) {
-      notice.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      notice.focus({ preventScroll: true });
-    }
+  function tikTokStoreLinks() {
+    const ua = navigator.userAgent || '';
+    const onApple = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    const onAndroid = /Android/i.test(ua);
+    const links = [];
+    if (onApple || !onAndroid) links.push(h('a', {
+      class: 'jbtn dark', href: 'https://apps.apple.com/app/id6826927319'
+    }, copy('Open App Store', 'Abrir App Store')));
+    if (onAndroid || !onApple) links.push(h('a', {
+      class: 'jbtn dark', href: 'https://play.google.com/store/apps/details?id=com.bastidasystems.barberlink'
+    }, copy('Open Google Play', 'Abrir Google Play')));
+    return h('section', { id: 'join-tiktok-app', 'aria-labelledby': 'join-tiktok-app-title' },
+      h('p', { id: 'join-tiktok-app-title', style: 'font-weight:700;margin:0 0 8px' }, copy('Continue in the GetAServ app', 'Continúa en la app de GetAServ')),
+      h('p', { class: 'jmuted', style: 'font-size:14px;line-height:1.5;margin:0 0 12px' }, copy('Open or download GetAServ from your app store to sign up.', 'Abre o descarga GetAServ desde tu tienda para registrarte.')),
+      ...links);
   }
 
   function initAppleButton(wrap) {
+    if (inTikTok) { wrap.replaceChildren(tikTokStoreLinks()); return; }
     wrap.replaceChildren(h('button', { type: 'button', class: 'jbtn provider dark', onclick: () => appleDirectSignIn() }, appleIcon(), h('span', null, copy('Continue with Apple', 'Continuar con Apple'))));
   }
 
   async function appleDirectSignIn() {
     if (busy) return;
-    if (inTikTok) {
-      showTikTokAppleNotice();
-      return;
-    }
+    if (inTikTok) { renderBody(); return; }
     const ok = await loadAppleJs();
     if (!ok) {
       error = copy('Apple sign-in could not load. Check your connection and try again.', 'No se pudo cargar el ingreso con Apple. Revisa tu conexión e inténtalo de nuevo.');
@@ -434,10 +403,10 @@
       return;
     }
     if (phase === 'signin') {
+      if (inTikTok) { body.replaceChildren(tikTokStoreLinks()); return; }
       /* Sin formulario: el botón directo de Google y el de Apple. */
       const parts = [];
       if (error) parts.push(h('p', { class: 'jerror', role: 'alert' }, error));
-      if (inTikTok) parts.push(tikTokAppleNotice());
       const gwrap = h('div', null);
       gwrap.style.cssText = 'display:flex;justify-content:center;margin-top:10px;min-height:44px';
       parts.push(gwrap);
@@ -571,4 +540,5 @@
     renderAll();
   })();
 })();
+
 
