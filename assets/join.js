@@ -50,10 +50,12 @@
      redirección por Supabase quedó eliminado por decisión de David. */
   const APPLE_SERVICES_ID = 'com.bastidasystems.getaserv.web';
 
-  /* Dentro del navegador interno de TikTok el formulario de Apple
-     sale en blanco (verificado 2026-12-28): ahí el botón de Apple no
-     inicia el flujo y en su lugar muestra el aviso de abrir la
-     página en Safari. Fuera de TikTok el flujo directo funciona. */
+  /* Dentro del navegador interno de TikTok las ventanas emergentes
+     salen en blanco (verificado 2026-12-28), así que ahí el botón de
+     Apple NO usa el flujo emergente: navega la ventana completa a
+     Apple (response_mode=fragment) y al regresar la página procesa
+     el id_token del fragmento y completa el ingreso (appleReturn).
+     Fuera de TikTok se usa el flujo emergente normal. */
   const inTikTok = /tiktok|musical_ly|bytedancewebview/i.test(navigator.userAgent || '');
   let es = location.pathname.endsWith('.es.html') || (document.documentElement.lang || 'en').toLowerCase().startsWith('es');
   const copy = (en, spanish) => es ? spanish : en;
@@ -164,6 +166,28 @@
       saveSession({ access_token: at, refresh_token: params.get('refresh_token'), expires_at: Date.now() + (Number(params.get('expires_in') || 3600) * 1000), user: { id: user.id, email: user.email, name: metaName(user) } });
     } catch (e) { /* sesión no válida: seguir como visitante */ }
   }
+  /* Regreso de Apple del flujo sin emergente (TikTok): el id_token
+     viene en el fragmento (#). Verifica el state guardado, canjea el
+     token y deja la sesión puesta para que el arranque continúe. */
+  async function appleReturn() {
+    if (!location.hash || (location.hash.indexOf('id_token=') === -1 && location.hash.indexOf('error=') === -1)) return;
+    const params = new URLSearchParams(location.hash.slice(1));
+    const idt = params.get('id_token'), st = params.get('state'), err = params.get('error');
+    let savedState = null, savedNonce = null;
+    try { savedState = sessionStorage.getItem('gas_apple_state'); savedNonce = sessionStorage.getItem('gas_apple_nonce'); } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search);
+    if (err) { error = copy('Apple sign-in was cancelled.', 'El ingreso con Apple fue cancelado.'); return; }
+    if (!idt || !savedState || st !== savedState) return;
+    try { sessionStorage.removeItem('gas_apple_state'); sessionStorage.removeItem('gas_apple_nonce'); } catch (e) {}
+    try {
+      const body = { provider: 'apple', id_token: idt };
+      if (savedNonce) body.nonce = savedNonce;
+      const data = await authApi('token?grant_type=id_token', { method: 'POST', body });
+      setSessionFrom(data);
+      const u = params.get('user');
+      if (u && session && session.user) { try { const uj = JSON.parse(u); const nm = [uj.name && uj.name.firstName, uj.name && uj.name.lastName].filter(Boolean).join(' '); if (nm) saveSession({ ...session, user: { ...session.user, name: nm } }); } catch (e) {} }
+    } catch (e) { error = copy('Apple sign-in could not be completed. Please try again.', 'No se pudo completar el ingreso con Apple. Inténtalo de nuevo.'); }
+  }
   async function hydrateUserName() {
     if (!session || !session.access_token) return;
     if (session.user && session.user.name) return;
@@ -190,7 +214,7 @@
 
   /* ===== Estado de la puerta ===== */
   let phase = 'loading'; // loading | signin | form | done | appstep | already
-  let busy = false, error = '', notice = '';
+  let busy = false, error = '';
   let checkedBarber = false;
 
   function badgesBlock() {
@@ -287,11 +311,19 @@
   async function appleDirectSignIn() {
     if (busy) return;
     if (inTikTok) {
-      notice = copy('To continue with Apple, open this page in Safari: tap the ⋯ menu and choose “Open in Safari”, or copy the getaserv.com link and paste it in Safari.', 'Para continuar con Apple, abre esta página en Safari: toca el menú ⋯ y elige «Abrir en Safari», o copia el enlace getaserv.com y pégalo en Safari.');
-      renderAll();
+      /* Sin ventanas emergentes: navegación completa a Apple con la
+         respuesta en el fragmento; appleReturn() la procesa al volver. */
+      const rnd = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+      const state = rnd(), nonce = rnd();
+      try { sessionStorage.setItem('gas_apple_state', state); sessionStorage.setItem('gas_apple_nonce', nonce); } catch (e) {}
+      const enc = encodeURIComponent;
+      location.href = 'https://appleid.apple.com/auth/authorize?client_id=' + enc(APPLE_SERVICES_ID) +
+        '&redirect_uri=' + enc('https://getaserv.com') +
+        '&response_type=' + enc('code id_token') +
+        '&scope=' + enc('name email') +
+        '&response_mode=fragment&state=' + enc(state) + '&nonce=' + enc(nonce);
       return;
     }
-    notice = '';
     const ok = await loadAppleJs();
     if (!ok) {
       error = copy('Apple sign-in could not load. Check your connection and try again.', 'No se pudo cargar el ingreso con Apple. Revisa tu conexión e inténtalo de nuevo.');
@@ -371,7 +403,6 @@
       /* Sin formulario: el botón directo de Google y el de Apple. */
       const parts = [];
       if (error) parts.push(h('p', { class: 'jerror', role: 'alert' }, error));
-      if (notice) parts.push(h('p', { class: 'jmini', role: 'alert', style: 'color:#E8A33D;text-align:center;margin-top:10px' }, notice));
       const gwrap = h('div', null);
       gwrap.style.cssText = 'display:flex;justify-content:center;margin-top:10px;min-height:44px';
       parts.push(gwrap);
@@ -494,6 +525,7 @@
   (async () => {
     renderAll();
     initCatsDrag();
+    await appleReturn();
     await captureAuthRedirect();
     const s = await ensureSession();
     if (!s) { phase = 'signin'; renderAll(); return; }
