@@ -49,6 +49,12 @@
      carga, se muestra un error y se puede reintentar — el flujo de
      redirección por Supabase quedó eliminado por decisión de David. */
   const APPLE_SERVICES_ID = 'com.bastidasystems.getaserv.web';
+
+  /* Dentro del navegador interno de TikTok el formulario de Apple
+     sale en blanco (verificado 2026-12-28): ahí el botón de Apple no
+     inicia el flujo y en su lugar muestra el aviso de abrir la
+     página en Safari. Fuera de TikTok el flujo directo funciona. */
+  const inTikTok = /tiktok|musical_ly|bytedancewebview/i.test(navigator.userAgent || '');
   let es = location.pathname.endsWith('.es.html') || (document.documentElement.lang || 'en').toLowerCase().startsWith('es');
   const copy = (en, spanish) => es ? spanish : en;
   const el = id => document.getElementById(id);
@@ -184,7 +190,7 @@
 
   /* ===== Estado de la puerta ===== */
   let phase = 'loading'; // loading | signin | form | done | appstep | already
-  let busy = false, error = '';
+  let busy = false, error = '', notice = '';
   let checkedBarber = false;
 
   function badgesBlock() {
@@ -280,6 +286,12 @@
 
   async function appleDirectSignIn() {
     if (busy) return;
+    if (inTikTok) {
+      notice = copy('To continue with Apple, open this page in Safari: tap the ⋯ menu and choose “Open in Safari”, or copy the getaserv.com link and paste it in Safari.', 'Para continuar con Apple, abre esta página en Safari: toca el menú ⋯ y elige «Abrir en Safari», o copia el enlace getaserv.com y pégalo en Safari.');
+      renderAll();
+      return;
+    }
+    notice = '';
     const ok = await loadAppleJs();
     if (!ok) {
       error = copy('Apple sign-in could not load. Check your connection and try again.', 'No se pudo cargar el ingreso con Apple. Revisa tu conexión e inténtalo de nuevo.');
@@ -359,6 +371,7 @@
       /* Sin formulario: el botón directo de Google y el de Apple. */
       const parts = [];
       if (error) parts.push(h('p', { class: 'jerror', role: 'alert' }, error));
+      if (notice) parts.push(h('p', { class: 'jmini', role: 'alert', style: 'color:#E8A33D;text-align:center;margin-top:10px' }, notice));
       const gwrap = h('div', null);
       gwrap.style.cssText = 'display:flex;justify-content:center;margin-top:10px;min-height:44px';
       parts.push(gwrap);
