@@ -1,7 +1,8 @@
 (() => {
   'use strict';
-  /* Puerta exprés de registro profesional (web): vive en la portada
-     (sección «Do you offer a service?») y en pros.html / pros.es.html.
+  /* Puerta exprés de registro profesional (web): en la portada vive
+     dentro de la caja negra de profesionales y también está en
+     pros.html / pros.es.html.
      Reusa los mismos patrones, llave publicable y sesión que
      assets/profile.js — la cuenta web de Supabase Auth es la misma de
      la app.
@@ -17,6 +18,13 @@
      cuenta queda creada y se indica terminar en la app. */
   const origin = 'https://ihtabhmsmmllgtqakiah.supabase.co';
   const key = 'sb_publishable_a-qS0uJ1PdAGQFX2VOQhgw_deKgfmNT';
+  /* Cliente público de Google del proyecto (el mismo que usa Supabase
+     Auth; es un identificador público, no un secreto). El botón de
+     Google se monta directo en getaserv.com con Google Identity
+     Services y el id_token se canjea en Supabase (grant_type=id_token),
+     para que la pantalla de Google muestre «GetAServ» en vez del
+     dominio largo de Supabase. Apple sigue por el flujo de Supabase. */
+  const GOOGLE_CLIENT_ID = '473494368380-q9i5php02tiq4pc24v7mlf6h5kqfno87.apps.googleusercontent.com';
   let es = location.pathname.endsWith('.es.html') || (document.documentElement.lang || 'en').toLowerCase().startsWith('es');
   const copy = (en, spanish) => es ? spanish : en;
   const el = id => document.getElementById(id);
@@ -174,11 +182,56 @@
     svg.setAttribute('fill', 'currentColor');
     return svg;
   }
-  function providerButtons() {
-    return [
-      h('button', { type: 'button', class: 'jbtn provider', onclick: () => signInWith('google') }, googleIcon(), h('span', null, copy('Continue with Google', 'Continuar con Google'))),
-      h('button', { type: 'button', class: 'jbtn provider dark', onclick: () => signInWith('apple') }, appleIcon(), h('span', null, copy('Continue with Apple', 'Continuar con Apple')))
-    ];
+  function googleFallbackButton() {
+    return h('button', { type: 'button', class: 'jbtn provider', onclick: () => signInWith('google') }, googleIcon(), h('span', null, copy('Continue with Google', 'Continuar con Google')));
+  }
+  /* ===== Google directo en la página (Google Identity Services) =====
+     El botón oficial de Google se monta en el sitio y el id_token se
+     canjea en Supabase (grant_type=id_token): la pantalla de Google
+     muestra «GetAServ» en vez del dominio de Supabase. Si GIS no carga,
+     se usa el botón anterior (redirección vía Supabase). */
+  let gisPromise = null;
+  function loadGis() {
+    if (window.google && google.accounts && google.accounts.id) return Promise.resolve(true);
+    if (!gisPromise) {
+      gisPromise = new Promise(resolve => {
+        const sc = document.createElement('script');
+        sc.src = 'https://accounts.google.com/gsi/client';
+        sc.async = true; sc.defer = true;
+        sc.onload = () => resolve(!!(window.google && google.accounts && google.accounts.id));
+        sc.onerror = () => resolve(false);
+        document.head.append(sc);
+        setTimeout(() => resolve(!!(window.google && google.accounts && google.accounts.id)), 5000);
+      });
+    }
+    return gisPromise;
+  }
+  async function initGoogleButton(wrap) {
+    const ok = await loadGis();
+    if (!document.body.contains(wrap)) return; /* la vista ya cambió */
+    if (!ok) { wrap.replaceChildren(googleFallbackButton()); return; }
+    try {
+      google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential });
+      const w = Math.min(400, Math.max(240, wrap.clientWidth || 320));
+      google.accounts.id.renderButton(wrap, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: w });
+    } catch (e) { wrap.replaceChildren(googleFallbackButton()); }
+  }
+  async function onGoogleCredential(resp) {
+    if (!resp || !resp.credential || busy) return;
+    busy = true;
+    try {
+      const data = await authApi('token?grant_type=id_token', { method: 'POST', body: { provider: 'google', id_token: resp.credential } });
+      setSessionFrom(data);
+      await hydrateUserName();
+      if (session && session.user && session.user.name && !form.name) form.name = session.user.name;
+      const already = await checkExisting();
+      if (!already) phase = 'form';
+    } catch (e) {
+      error = copy('Google sign-in could not be completed. Please try again.', 'No se pudo completar el ingreso con Google. Inténtalo de nuevo.');
+      phase = 'signin';
+    }
+    busy = false;
+    renderAll();
   }
 
   /* ===== Carrusel de categorías (solo portada; visible solo ya con sesión) ===== */
@@ -224,8 +277,15 @@
       return;
     }
     if (phase === 'signin') {
-      /* Sin formulario: solo los botones de Google y Apple. */
-      body.replaceChildren(...providerButtons());
+      /* Sin formulario: el botón directo de Google y el de Apple. */
+      const parts = [];
+      if (error) parts.push(h('p', { class: 'jerror', role: 'alert' }, error));
+      const gwrap = h('div', null);
+      gwrap.style.cssText = 'display:flex;justify-content:center;margin-top:10px;min-height:44px';
+      parts.push(gwrap);
+      parts.push(h('button', { type: 'button', class: 'jbtn provider dark', onclick: () => signInWith('apple') }, appleIcon(), h('span', null, copy('Continue with Apple', 'Continuar con Apple'))));
+      body.replaceChildren(...parts);
+      initGoogleButton(gwrap);
       return;
     }
     if (phase === 'done' || phase === 'appstep' || phase === 'already') {
