@@ -258,6 +258,11 @@
     return gisPromise;
   }
   async function initGoogleButton(wrap) {
+    /* En TikTok la ventana de Google queda bloqueada por la propia
+       app (muestra su pantalla «abre este enlace en el navegador»):
+       ahí se usa el botón de navegación completa vía Supabase, cuyo
+       regreso ya procesa captureAuthRedirect(). */
+    if (inTikTok) { wrap.replaceChildren(googleFallbackButton()); return; }
     if (!GIS_ENABLED) { wrap.replaceChildren(googleFallbackButton()); return; }
     const ok = await loadGis();
     if (!document.body.contains(wrap)) return; /* la vista ya cambió */
