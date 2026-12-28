@@ -43,10 +43,11 @@
      dominio getaserv.com y Return URL https://getaserv.com/
      registrados en Apple Developer, y el proveedor Apple de Supabase
      con ese Client ID + su secreto (lo configura Codex).
-     APPLE_DIRECT_ENABLED queda en false hasta que Codex confirme
-     esa configuración; mientras tanto el botón usa el flujo anterior. */
+     APPLE_DIRECT_ENABLED ACTIVO (2026-12-28): el Services ID quedó
+     guardado en Apple con getaserv.com y David pegó el secreto en
+     Supabase (vence el 2027-06-29). */
   const APPLE_SERVICES_ID = 'com.bastidasystems.getaserv.web';
-  const APPLE_DIRECT_ENABLED = false;
+  const APPLE_DIRECT_ENABLED = true;
   let es = location.pathname.endsWith('.es.html') || (document.documentElement.lang || 'en').toLowerCase().startsWith('es');
   const copy = (en, spanish) => es ? spanish : en;
   const el = id => document.getElementById(id);
