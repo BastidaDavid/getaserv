@@ -1,18 +1,20 @@
 (() => {
   'use strict';
   /* Puerta exprés de registro profesional (web): vive en la portada
-     (sección «Do you offer a service?», con carrusel de categorías) y en
-     pros.html / pros.es.html. Reusa los mismos patrones, llave publicable y
-     sesión que assets/profile.js — la cuenta web de Supabase Auth es la
-     misma de la app. El registro guarda el perfil con rpc/mp_save_profile
-     (el mismo camino del backend que usa la app) en estado incompleto:
-     sin publicar, fuera del mapa y sin reservas hasta completarlo en la app
-     (foto, SMS, ubicación y primer servicio con precio).
-     Campos visibles: correo, nombre del negocio, ciudad y la categoría
-     (del carrusel en la portada o del selector en pros.html). Google/Apple
-     son la entrada rápida alternativa; con correo se envía un enlace de
-     acceso. En ambos casos los datos del formulario se guardan localmente
-     y el registro se completa al volver con la sesión iniciada. */
+     (sección «Do you offer a service?») y en pros.html / pros.es.html.
+     Reusa los mismos patrones, llave publicable y sesión que
+     assets/profile.js — la cuenta web de Supabase Auth es la misma de
+     la app.
+     Flujo (2026-12-28, por decisión de David): SIN formulario previo.
+     La sección muestra solo los botones de Google y Apple; ya con la
+     sesión iniciada pregunta únicamente tres datos — servicio
+     (categoría), nombre y ciudad — y guarda el perfil con
+     rpc/mp_save_profile (el mismo camino del backend que usa la app)
+     en estado incompleto: sin publicar, fuera del mapa y sin reservas
+     hasta completarlo en la app (aceptación de responsabilidad, foto,
+     SMS, ubicación y primer servicio con precio). Si el backend pide
+     la aceptación de responsabilidad, la puerta no finge éxito: la
+     cuenta queda creada y se indica terminar en la app. */
   const origin = 'https://ihtabhmsmmllgtqakiah.supabase.co';
   const key = 'sb_publishable_a-qS0uJ1PdAGQFX2VOQhgw_deKgfmNT';
   let es = location.pathname.endsWith('.es.html') || (document.documentElement.lang || 'en').toLowerCase().startsWith('es');
@@ -88,6 +90,10 @@
     svg.innerHTML = inner;
     return svg;
   }
+  function metaName(user) {
+    const meta = (user && user.user_metadata) || {};
+    return meta.full_name || meta.name || '';
+  }
 
   /* ===== Sesión web (misma clave de almacenamiento que profile.js) ===== */
   const SKEY = 'getaserv.session.v1';
@@ -98,7 +104,7 @@
     try { if (s) localStorage.setItem(SKEY, JSON.stringify(s)); else localStorage.removeItem(SKEY); } catch (e) { /* almacenamiento no disponible */ }
   }
   function setSessionFrom(data) {
-    saveSession({ access_token: data.access_token, refresh_token: data.refresh_token, expires_at: Date.now() + ((data.expires_in || 3600) * 1000), user: { id: data.user && data.user.id, email: data.user && data.user.email } });
+    saveSession({ access_token: data.access_token, refresh_token: data.refresh_token, expires_at: Date.now() + ((data.expires_in || 3600) * 1000), user: { id: data.user && data.user.id, email: data.user && data.user.email, name: metaName(data.user) || (session && session.user && session.user.name) || '' } });
   }
   async function ensureSession() {
     if (!session) return null;
@@ -117,44 +123,35 @@
     history.replaceState(null, '', location.pathname + location.search);
     try {
       const user = await authApi('user', { token: at });
-      saveSession({ access_token: at, refresh_token: params.get('refresh_token'), expires_at: Date.now() + (Number(params.get('expires_in') || 3600) * 1000), user: { id: user.id, email: user.email } });
+      saveSession({ access_token: at, refresh_token: params.get('refresh_token'), expires_at: Date.now() + (Number(params.get('expires_in') || 3600) * 1000), user: { id: user.id, email: user.email, name: metaName(user) } });
     } catch (e) { /* sesión no válida: seguir como visitante */ }
   }
+  async function hydrateUserName() {
+    if (!session || !session.access_token) return;
+    if (session.user && session.user.name) return;
+    try {
+      const user = await authApi('user', { token: session.access_token });
+      saveSession({ ...session, user: { id: user.id, email: user.email, name: metaName(user) } });
+    } catch (e) { /* sin nombre de la cuenta: el campo queda vacío */ }
+  }
   function signInWith(provider) {
-    savePending();
     const redirect = location.origin + location.pathname;
     location.href = origin + '/auth/v1/authorize?provider=' + provider + '&redirect_to=' + encodeURIComponent(redirect);
   }
   async function signOut() {
     const s = session;
     saveSession(null);
-    clearPending();
-    phase = 'form';
+    form = { name: '', category: '', city: '' };
+    phase = 'signin';
     renderAll();
     if (s && s.access_token) { try { await authApi('logout', { method: 'POST', token: s.access_token }); } catch (e) { /* la sesión local ya se cerró */ } }
   }
 
-  /* ===== Datos del formulario (sobreviven al viaje de acceso) ===== */
-  const PKEY = 'getaserv.pendingReg.v1';
-  let form = { email: '', name: '', category: '', city: '', accepted: false };
-  function savePending() {
-    try { localStorage.setItem(PKEY, JSON.stringify(form)); } catch (e) { /* sin almacenamiento */ }
-  }
-  function loadPending() {
-    try {
-      const raw = localStorage.getItem(PKEY);
-      if (!raw) return false;
-      const p = JSON.parse(raw);
-      if (p && typeof p === 'object') { form = { ...form, ...p }; return true; }
-    } catch (e) { /* datos no válidos */ }
-    return false;
-  }
-  function clearPending() {
-    try { localStorage.removeItem(PKEY); } catch (e) { /* sin almacenamiento */ }
-  }
+  /* ===== Los tres datos que se preguntan ya con sesión ===== */
+  let form = { name: '', category: '', city: '' };
 
   /* ===== Estado de la puerta ===== */
-  let phase = 'loading'; // loading | form | sent | done | appstep | already
+  let phase = 'loading'; // loading | signin | form | done | appstep | already
   let busy = false, error = '';
   let checkedBarber = false;
 
@@ -177,12 +174,19 @@
     svg.setAttribute('fill', 'currentColor');
     return svg;
   }
+  function providerButtons() {
+    return [
+      h('button', { type: 'button', class: 'jbtn provider', onclick: () => signInWith('google') }, googleIcon(), h('span', null, copy('Continue with Google', 'Continuar con Google'))),
+      h('button', { type: 'button', class: 'jbtn provider dark', onclick: () => signInWith('apple') }, appleIcon(), h('span', null, copy('Continue with Apple', 'Continuar con Apple')))
+    ];
+  }
 
-  /* ===== Carrusel de categorías (solo portada) ===== */
+  /* ===== Carrusel de categorías (solo portada; visible solo ya con sesión) ===== */
   let suppressClick = false;
   function renderCats() {
     const wrap = el('join-cats');
     if (!wrap) return;
+    wrap.style.display = phase === 'form' ? '' : 'none';
     wrap.replaceChildren(...CATEGORIES.map(c =>
       h('button', {
         type: 'button',
@@ -219,14 +223,9 @@
       body.replaceChildren(h('p', { class: 'jmuted' }, copy('Loading…', 'Cargando…')));
       return;
     }
-    if (phase === 'sent') {
-      body.replaceChildren(
-        h('p', { class: 'jok', style: 'margin-top:0' }, copy('Check your email.', 'Revisa tu correo.')),
-        h('p', { class: 'jmuted' }, copy('We sent a sign-in link to ', 'Te enviamos un enlace de acceso a ') + form.email + copy('. Open it on this device and your registration finishes here.', '. Ábrelo en este dispositivo y tu registro se completa aquí.')),
-        h('p', { class: 'jdivider' }, copy('or faster', 'o más rápido')),
-        h('button', { type: 'button', class: 'jbtn provider', onclick: () => signInWith('google') }, googleIcon(), h('span', null, copy('Continue with Google', 'Continuar con Google'))),
-        h('button', { type: 'button', class: 'jbtn provider dark', onclick: () => signInWith('apple') }, appleIcon(), h('span', null, copy('Continue with Apple', 'Continuar con Apple')))
-      );
+    if (phase === 'signin') {
+      /* Sin formulario: solo los botones de Google y Apple. */
+      body.replaceChildren(...providerButtons());
       return;
     }
     if (phase === 'done' || phase === 'appstep' || phase === 'already') {
@@ -247,53 +246,39 @@
       body.replaceChildren(...parts);
       return;
     }
-    /* phase === 'form' */
+    /* phase === 'form': ya con sesión, solo servicio, nombre y ciudad. */
     const hasCarousel = !!el('join-cats');
-    const emailInput = h('input', { id: 'j-email', type: 'email', autocomplete: 'email', value: form.email, placeholder: 'you@email.com' });
-    const nameInput = h('input', { id: 'j-name', type: 'text', autocomplete: 'organization', value: form.name, placeholder: copy('Business name', 'Nombre del negocio') });
+    const nameInput = h('input', { id: 'j-name', type: 'text', autocomplete: 'organization', value: form.name, placeholder: copy('Your name or business name', 'Tu nombre o el de tu negocio') });
     const cityInput = h('input', { id: 'j-city', type: 'text', autocomplete: 'address-level2', value: form.city, placeholder: copy('City', 'Ciudad') });
-    emailInput.addEventListener('input', () => { form.email = emailInput.value; });
     nameInput.addEventListener('input', () => { form.name = nameInput.value; });
     cityInput.addEventListener('input', () => { form.city = cityInput.value; });
     const parts = [];
     if (session && session.user && session.user.email) {
       parts.push(h('p', { class: 'jmini', style: 'margin-top:0' }, copy('Signed in as ', 'Sesión iniciada como ') + session.user.email));
-      if (!form.email) form.email = session.user.email;
     }
-    parts.push(h('div', { class: 'jfield' }, h('label', { for: 'j-email' }, copy('Email', 'Correo')), emailInput));
-    parts.push(h('div', { class: 'jfield' }, h('label', { for: 'j-name' }, copy('Professional or business name', 'Nombre del profesional o negocio')), nameInput));
-    if (!hasCarousel) {
+    if (hasCarousel) {
+      parts.push(h('p', { class: 'jmini' }, copy('Pick your service from the row above.', 'Elige tu servicio en la fila de arriba.')));
+    } else {
       const select = h('select', { id: 'j-category' },
-        h('option', { value: '' }, copy('Choose your category', 'Elige tu categoría')),
+        h('option', { value: '' }, copy('Choose your service', 'Elige tu servicio')),
         CATEGORIES.map(c => h('option', { value: c[0], ...(form.category === c[0] ? { selected: true } : {}) }, es ? c[2] : c[1])));
       select.addEventListener('change', () => { form.category = select.value; });
-      parts.push(h('div', { class: 'jfield' }, h('label', { for: 'j-category' }, copy('Category', 'Categoría')), select));
+      parts.push(h('div', { class: 'jfield' }, h('label', { for: 'j-category' }, copy('Service', 'Servicio')), select));
     }
+    parts.push(h('div', { class: 'jfield' }, h('label', { for: 'j-name' }, copy('Name', 'Nombre')), nameInput));
     parts.push(h('div', { class: 'jfield' }, h('label', { for: 'j-city' }, copy('City', 'Ciudad')), cityInput));
-    const acceptBox = h('input', { id: 'j-accept', type: 'checkbox', ...(form.accepted ? { checked: true } : {}) });
-    acceptBox.addEventListener('change', () => { form.accepted = acceptBox.checked; });
-    parts.push(h('label', { class: 'jcheck' }, acceptBox, h('span', null, copy('I accept my professional responsibility for the services I offer.', 'Acepto mi responsabilidad profesional por los servicios que ofrezco.'))));
     if (error) parts.push(h('p', { class: 'jerror', role: 'alert' }, error));
     parts.push(h('button', { type: 'button', class: 'jbtn primary', disabled: busy, onclick: submit }, busy ? copy('Please wait…', 'Espera…') : copy('Create my professional account', 'Crear mi cuenta de profesional')));
-    if (!session) {
-      parts.push(h('p', { class: 'jdivider' }, copy('or faster', 'o más rápido')));
-      parts.push(h('button', { type: 'button', class: 'jbtn provider', onclick: () => { if (validate(false)) signInWith('google'); } }, googleIcon(), h('span', null, copy('Continue with Google', 'Continuar con Google'))));
-      parts.push(h('button', { type: 'button', class: 'jbtn provider dark', onclick: () => { if (validate(false)) signInWith('apple'); } }, appleIcon(), h('span', null, copy('Continue with Apple', 'Continuar con Apple'))));
-    } else {
-      parts.push(h('button', { type: 'button', class: 'jlink', onclick: signOut }, copy('Sign out', 'Cerrar sesión')));
-    }
+    parts.push(h('button', { type: 'button', class: 'jlink', onclick: signOut }, copy('Sign out', 'Cerrar sesión')));
     body.replaceChildren(...parts);
   }
   function renderAll() { renderCats(); renderBody(); }
 
-  const validEmail = e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(e || '').trim());
-  function validate(needEmail) {
+  function validate() {
     error = '';
-    if (needEmail && !validEmail(form.email)) { error = copy('Enter a valid email.', 'Escribe un correo válido.'); renderAll(); return false; }
-    if (form.name.trim().length < 2) { error = copy('Write your professional or business name.', 'Escribe el nombre del profesional o negocio.'); renderAll(); return false; }
-    if (!form.category) { error = el('join-cats') ? copy('Choose your category above.', 'Elige tu categoría arriba.') : copy('Choose your category.', 'Elige tu categoría.'); renderAll(); return false; }
+    if (!form.category) { error = el('join-cats') ? copy('Choose your service above.', 'Elige tu servicio arriba.') : copy('Choose your service.', 'Elige tu servicio.'); renderAll(); return false; }
+    if (form.name.trim().length < 2) { error = copy('Write your name or business name.', 'Escribe tu nombre o el de tu negocio.'); renderAll(); return false; }
     if (form.city.trim().length < 2) { error = copy('Write your city.', 'Escribe tu ciudad.'); renderAll(); return false; }
-    if (!form.accepted) { error = copy('Accept your professional responsibility to continue.', 'Acepta tu responsabilidad profesional para continuar.'); renderAll(); return false; }
     return true;
   }
 
@@ -309,7 +294,7 @@
 
   async function saveProfile() {
     const s = await ensureSession();
-    if (!s) { phase = 'form'; renderAll(); return; }
+    if (!s) { phase = 'signin'; renderAll(); return; }
     busy = true; renderAll();
     try {
       await read('rpc/mp_save_profile', {
@@ -318,7 +303,7 @@
           profession_category: form.category,
           onboarding_city: form.city.trim(),
           city: form.city.trim(),
-          email: form.email.trim().toLowerCase(),
+          email: (s.user && s.user.email ? s.user.email : '').trim().toLowerCase(),
           accepts_responsibility: true,
           responsibility_accepted: true,
           accept_responsibility: true,
@@ -327,14 +312,12 @@
           terms_accepted: true
         }
       }, s.access_token);
-      clearPending();
       phase = 'done';
     } catch (e) {
       const msg = String((e && e.message) || '');
       if (/responsabilidad|responsibility/i.test(msg)) {
         /* La cuenta ya existe; el backend pide la aceptación de la
            responsabilidad profesional, que hoy se completa en la app. */
-        clearPending();
         phase = 'appstep';
       } else {
         error = copy('Your registration could not be completed. Please try again.', 'No se pudo completar tu registro. Inténtalo de nuevo.');
@@ -346,26 +329,8 @@
   }
 
   async function submit() {
-    if (!validate(true)) return;
-    const s = await ensureSession();
-    if (s) { await saveProfile(); return; }
-    /* Sin sesión: el correo manda — enlace de acceso de Supabase Auth y los
-       datos quedan guardados para completar el registro al volver. */
-    busy = true; error = ''; renderAll();
-    try {
-      savePending();
-      const redirect = location.origin + location.pathname;
-      await authApi('otp?redirect_to=' + encodeURIComponent(redirect), { method: 'POST', body: { email: form.email.trim().toLowerCase(), should_create_user: true } });
-      phase = 'sent';
-    } catch (e) {
-      error = copy('The sign-in link could not be sent. Try Google, or try again.', 'No se pudo enviar el enlace de acceso. Prueba con Google o inténtalo de nuevo.');
-    }
-    busy = false;
-    renderAll();
-  }
-
-  function formComplete() {
-    return validEmail(form.email) && form.name.trim().length >= 2 && !!form.category && form.city.trim().length >= 2 && form.accepted;
+    if (!validate()) return;
+    await saveProfile();
   }
 
   /* La portada cambia de idioma sin recargar: la puerta sigue el cambio. */
@@ -377,15 +342,12 @@
     renderAll();
     initCatsDrag();
     await captureAuthRedirect();
-    const hadPending = loadPending();
     const s = await ensureSession();
-    if (!s) { phase = 'form'; renderAll(); return; }
-    if (s.user && s.user.email && !form.email) form.email = s.user.email;
+    if (!s) { phase = 'signin'; renderAll(); return; }
+    await hydrateUserName();
+    if (session && session.user && session.user.name && !form.name) form.name = session.user.name;
     const already = await checkExisting();
-    if (!already) {
-      if (hadPending && formComplete()) { await saveProfile(); return; }
-      phase = 'form';
-    }
+    if (!already) phase = 'form';
     renderAll();
   })();
 })();
