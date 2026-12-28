@@ -302,17 +302,30 @@
     return appleJsPromise;
   }
 
+  function tikTokStoreButton(store, href, label) {
+    const icon = store === 'apple' ? appleIcon() : svgIcon(
+      '<path fill="#00C1F0" d="M4 3v18l7.7-9z"/>' +
+      '<path fill="#31D77B" d="m4 3 11.4 6.6-3.7 2.4z"/>' +
+      '<path fill="#FF4C62" d="m4 21 11.4-6.6-3.7-2.4z"/>' +
+      '<path fill="#FFCE00" d="m15.4 9.6 4.2 2.4-4.2 2.4-3.7-2.4z"/>', 22);
+    return h('a', {
+      class: 'jbtn dark', href,
+      style: 'position:relative;min-height:60px;padding:12px 58px'
+    }, h('span', {
+      'aria-hidden': 'true',
+      style: 'position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#fff;color:#111418'
+    }, icon), h('span', null, label));
+  }
+
   function tikTokStoreLinks() {
     const ua = navigator.userAgent || '';
     const onApple = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
     const onAndroid = /Android/i.test(ua);
     const links = [];
-    if (onApple || !onAndroid) links.push(h('a', {
-      class: 'jbtn dark', href: 'https://apps.apple.com/app/id6826927319'
-    }, copy('Open App Store', 'Abrir App Store')));
-    if (onAndroid || !onApple) links.push(h('a', {
-      class: 'jbtn dark', href: 'https://play.google.com/store/apps/details?id=com.bastidasystems.barberlink'
-    }, copy('Open Google Play', 'Abrir Google Play')));
+    if (onApple || !onAndroid) links.push(tikTokStoreButton('apple',
+      'https://apps.apple.com/app/id6826927319', copy('Open App Store', 'Abrir App Store')));
+    if (onAndroid || !onApple) links.push(tikTokStoreButton('play',
+      'https://play.google.com/store/apps/details?id=com.bastidasystems.barberlink', copy('Open Google Play', 'Abrir Google Play')));
     return h('section', { id: 'join-tiktok-app', 'aria-labelledby': 'join-tiktok-app-title' },
       h('p', { id: 'join-tiktok-app-title', style: 'font-weight:700;margin:0 0 8px' }, copy('Continue in the GetAServ app', 'Continúa en la app de GetAServ')),
       h('p', { class: 'jmuted', style: 'font-size:14px;line-height:1.5;margin:0 0 12px' }, copy('Open or download GetAServ from your app store to sign up.', 'Abre o descarga GetAServ desde tu tienda para registrarte.')),
