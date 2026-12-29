@@ -234,5 +234,9 @@
   apply();
 </script>
 <script src="assets/join.js?v=1228-store-icons"></script>
+
+<!-- GetAServ: aviso solo para visitantes dentro del navegador de TikTok -->
+<div id="tt-open-browser" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#1A1A1A;color:#fff;font-family:Montserrat,Arial,sans-serif;font-size:15px;line-height:1.45;padding:12px 46px 12px 16px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.35)">&iquest;Vienes de TikTok? Para descargar la app, toca los &#8226;&#8226;&#8226; de arriba a la derecha y elige &laquo;Abrir en el navegador&raquo;.<button onclick="document.getElementById('tt-open-browser').style.display='none'" aria-label="Cerrar" style="position:absolute;top:4px;right:10px;background:none;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer">&times;</button></div>
+<script>(function(){try{if(/tiktok|musical_ly|bytedance/i.test(navigator.userAgent||'')){document.getElementById('tt-open-browser').style.display='block';}}catch(e){}})();</script>
 </body>
 </html>
