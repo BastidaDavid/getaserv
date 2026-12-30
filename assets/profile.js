@@ -95,6 +95,9 @@
     el('download').textContent=copy('Prefer to use the app? Download it.','¿Prefieres usar la app? Descárgala.');
     el('badge-ios').src='/assets/badges/app-store-'+(es?'es':'en')+'.png';
     el('badge-android').src='/assets/badges/google-play-'+(es?'es':'en')+'.png';
+    el('appbanner-text').textContent=copy('Book faster in the GetAServ app','Reserva más rápido en la app de GetAServ');
+    el('badge-ios-top').src='/assets/badges/app-store-'+(es?'es':'en')+'.png';
+    el('badge-android-top').src='/assets/badges/google-play-'+(es?'es':'en')+'.png';
     renderBook();
     renderAccount();
   }
